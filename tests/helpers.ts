@@ -25,7 +25,9 @@ export function makePlan(input: string): ClarificationPlan {
 }
 
 export function makeBrief(input: string, answers: Answers = {}) {
-  const plan = makePlan(input);
+  const analysis = analyzeInput(input);
+  const questions = buildQuestions(analysis, answers);
+  const plan = { analysis, questions };
   const brief = buildBrief({
     analysis: plan.analysis,
     questions: plan.questions,

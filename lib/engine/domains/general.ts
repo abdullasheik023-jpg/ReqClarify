@@ -511,22 +511,27 @@ export const generalDomain: DomainDefinition = {
       ? `Users can ${ctx.featureNames.slice(0, 3).map((name) => name.toLowerCase()).join(", ")} through one system.`
       : "The project delivers the capabilities described in the request through one system.",
   title: ({ input, features: detected, platform }) => {
+    const MINOR_WORDS = /^(and|or|of|for|the|to|in|on|with|a|an)$/i;
+    const titleWord = (value: string) =>
+      value
+        .split(/\s+/)
+        .map((word) => (MINOR_WORDS.test(word) ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1)))
+        .join(" ");
     const subjectMatch = input.match(
-      /\b(?:for|of)\s+(?:our|my|the|a|an)?\s*([A-Za-z][A-Za-z' -]{2,32}?)(?=\s+(?:that|which|where|who|to|so|on|in|with)\b|[.,;!?]|$)/i,
+      /\b(?:for|of)\s+(?:their|our|my|the|a|an)?\s*([A-Za-z][A-Za-z' -]{2,32}?)(?=\s+(?:that|which|where|who|to|so|on|in|with)\b|[.,;!?]|$)/i,
     );
     const rawSubject = subjectMatch?.[1]?.trim();
     const subject =
-      rawSubject && !/^(?:this|that|which|our|my|the|a|an)$/i.test(rawSubject)
-        ? rawSubject
-            .split(/\s+/)
-            .map((word) => (word.length > 2 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
-            .join(" ")
+      rawSubject &&
+      rawSubject.split(/\s+/).every((word) => word.length > 2) &&
+      !/^(?:this|that|which|our|my|the|a|an)$/i.test(rawSubject)
+        ? titleWord(rawSubject)
         : null;
     const topFeature = detected[0]?.name;
-    const featureWord = topFeature ? topFeature.split(" & ")[0] : null;
+    const featureWord = topFeature ? titleWord(topFeature.split(" & ")[0]) : null;
     if (subject && featureWord) return `${subject} ${featureWord} System`;
     if (subject) return `${subject} Project`;
-    if (topFeature) return `${topFeature} ${platform.id !== "unknown" ? platform.noun : "project"}`;
+    if (featureWord) return `${featureWord} ${titleWord(platform.id !== "unknown" ? platform.noun : "project")}`;
     return "Project Brief";
   },
   technology: (ctx) => [

@@ -15,7 +15,12 @@ export interface BriefGenerationRequest {
 export interface ClarificationEngine {
   id: string;
   label: string;
-  analyze(input: string): Promise<ClarificationPlan>;
+  /**
+   * Analyses the request and returns the clarification plan. When answers are
+   * supplied the question list is refreshed so follow-up questions that depend
+   * on those answers appear.
+   */
+  analyze(input: string, answers?: Answers): Promise<ClarificationPlan>;
   generateBrief(request: BriefGenerationRequest): Promise<ProjectBrief>;
 }
 

@@ -18,6 +18,7 @@ import {
   excerptAround,
   findFirst,
   normalizeInput,
+  withArticle,
   type TextMatch,
 } from "./text";
 
@@ -432,7 +433,7 @@ export function analyzeInput(rawInput: string): Analysis {
         "found",
         domain.id !== "general" ? 0.9 : 0.72,
         domain.id !== "general"
-          ? `Describes a ${domainLabel} project${featurePart}.`
+          ? `Describes ${withArticle(domainLabel)} project${featurePart}.`
           : `Describes a project${featurePart}.`,
         [excerptAt(input, 0, 140)],
       ),

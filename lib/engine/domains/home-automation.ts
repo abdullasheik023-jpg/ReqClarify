@@ -350,6 +350,33 @@ export const homeAutomationDomain: DomainDefinition = {
           need: "Check and control door locks remotely",
         },
       },
+      "tank-sensing": {
+        ultrasonic: {
+          title: "Ultrasonic tank level sensing",
+          detail: "A non-contact ultrasonic sensor measures the water level from the top of the tank and reports it to the controller.",
+          need: "Know the water level without a float inside the tank",
+        },
+        "float-switch": {
+          title: "Float switch level detection",
+          detail: "Full and empty float switches report tank state and trigger the motor cut-off at fixed heights.",
+          need: "Simple, reliable full and empty detection",
+        },
+        "tank-full-alert": {
+          title: "Tank-full alert",
+          detail: "The household is alerted when the tank reaches full so the motor can be stopped before it overflows.",
+          need: "Avoid an overflow",
+        },
+        "low-water-alert": {
+          title: "Low-water alert",
+          detail: "The household is alerted when the tank falls below a safe level so the motor is never run dry.",
+          need: "Know before the tank runs empty",
+        },
+        "auto-motor-control": {
+          title: "Automatic motor control from tank level",
+          detail: "The motor starts when the tank is low and stops when it is full, with a maximum run time and manual override.",
+          need: "Fill the tank without watching the motor",
+        },
+      },
       "automation-rules": {
         scheduled: {
           title: "Scheduled device control",
@@ -715,6 +742,28 @@ export const homeAutomationDomain: DomainDefinition = {
       allowOther: true,
       otherLabel: "Another behaviour",
       when: (ctx) => ctx.featureIds.has("water-tank"),
+    },
+    {
+      id: "q-ha-tank-sensing",
+      field: "tank-sensing",
+      dimension: "functional",
+      order: 75,
+      priority: 99,
+      kind: "multi",
+      prompt: "How should the tank level be sensed and acted on?",
+      help: "This follow-up appears because tank monitoring or tank-level automation was selected.",
+      options: [
+        { value: "ultrasonic", label: "Ultrasonic level sensor", hint: "Non-contact reading from the top of the tank" },
+        { value: "float-switch", label: "Float switch", hint: "Full and empty switches at fixed heights" },
+        { value: "tank-full-alert", label: "Tank-full alert", hint: "Notify when the tank is full" },
+        { value: "low-water-alert", label: "Low-water alert", hint: "Notify when the tank is empty or low" },
+        { value: "auto-motor-control", label: "Automatic motor control", hint: "Start and stop the motor from the level" },
+      ],
+      allowOther: true,
+      otherLabel: "Another method",
+      followUp: true,
+      when: (ctx) =>
+        ctx.picked("tank-monitoring", "auto-cutoff", "live-level") || ctx.picked("automation-rules", "tank-automation"),
     },
     {
       id: "q-ha-alerts",

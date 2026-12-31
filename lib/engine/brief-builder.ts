@@ -218,7 +218,7 @@ export function buildBrief({ analysis, questions, answers, engine }: BuildBriefA
       trace: `Original request: “${truncate(signal.evidence.replace(/\s+/g, " ").trim(), 170)}”`,
       need: def.need,
     });
-    if (def.metric) addMetric({ ...def.metric, source: "input" });
+    if (def.metric) addMetric({ ...def.metric, source: "inferred" });
   }
 
   /* ----------------------------- Baseline NFR drafts ------------------------- */
@@ -231,7 +231,7 @@ export function buildBrief({ analysis, questions, answers, engine }: BuildBriefA
       title: nfr.title,
       detail: nfr.detail,
       source: "assumed",
-      trace: `Proposed baseline for a ${domain.label.toLowerCase()} project — confirm it applies.`,
+      trace: `Proposed baseline for ${withArticle(domain.label.toLowerCase())} project — confirm it applies.`,
     });
     nfrTitles.add(nfr.title.toLowerCase());
   }

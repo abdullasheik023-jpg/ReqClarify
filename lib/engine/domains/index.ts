@@ -1,10 +1,15 @@
 import { excerptAt } from "../text";
 import type { DomainInfo, DomainId } from "../schemas";
+import { agricultureDomain } from "./agriculture";
 import { ecommerceDomain } from "./ecommerce";
 import { educationDomain } from "./education";
+import { financeDomain } from "./finance";
+import { foodDeliveryDomain } from "./food-delivery";
 import { generalDomain } from "./general";
 import { healthcareDomain } from "./healthcare";
 import { homeAutomationDomain } from "./home-automation";
+import { recruitmentDomain } from "./recruitment";
+import { socialDomain } from "./social";
 import { softwareDomain } from "./software";
 import type { DomainDefinition } from "./types";
 
@@ -14,6 +19,11 @@ const SCORED_DOMAINS: DomainDefinition[] = [
   ecommerceDomain,
   educationDomain,
   softwareDomain,
+  foodDeliveryDomain,
+  agricultureDomain,
+  financeDomain,
+  recruitmentDomain,
+  socialDomain,
 ];
 
 export const DOMAINS: DomainDefinition[] = [...SCORED_DOMAINS, generalDomain];

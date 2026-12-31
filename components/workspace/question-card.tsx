@@ -125,8 +125,10 @@ export function QuestionCard({
 
   function toggleOtherMulti() {
     const nextActive = !otherActive;
+    const nextSelected = nextActive ? selected.filter((item) => item !== "none") : selected;
+    setSelected(nextSelected);
     setOtherActive(nextActive);
-    emitChoice(selected, nextActive, otherText);
+    emitChoice(nextSelected, nextActive, otherText);
   }
 
   function handleOtherTextChange(value: string) {

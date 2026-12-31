@@ -4,6 +4,7 @@ export const LIMITS = {
   otherMax: 280,
   questionTextMax: 600,
   maxQuestions: 7,
+  maxFollowUps: 2,
   maxOpenQuestions: 10,
   maxEncodedBrief: 120_000,
 } as const;

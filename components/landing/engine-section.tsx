@@ -26,7 +26,7 @@ export function EngineSection() {
   return (
     <section id="engine" className="scroll-mt-20 border-b border-line bg-surface">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-24">
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <p className="text-eyebrow text-brand-strong">Engine</p>
           <h2 className="font-heading text-3xl font-semibold text-balance text-navy sm:text-4xl">
             Transparent by design — and honest about it.
@@ -60,8 +60,8 @@ export function EngineSection() {
           </dl>
         </div>
 
-        <div className="flex flex-col gap-4 self-start">
-          <div className="overflow-hidden rounded-xl bg-navy text-background shadow-[0_30px_70px_-40px_rgba(11,31,58,0.7)]">
+        <div className="flex min-w-0 flex-col gap-4 self-start">
+          <div className="min-w-0 overflow-hidden rounded-xl bg-navy text-background shadow-[0_30px_70px_-40px_rgba(11,31,58,0.7)]">
             <div className="flex items-center justify-between gap-3 border-b border-background/10 px-5 py-3">
               <span className="font-mono text-xs text-background/55">lib/engine/contract.ts</span>
               <span className="text-[11px] font-semibold tracking-[0.14em] text-brand-tint/70 uppercase">

@@ -102,6 +102,11 @@ export interface QuestionContext {
   constraintKinds: Set<ConstraintKind>;
   entities: Record<string, string[]>;
   finding: (id: DimensionId) => DimensionFinding;
+  /**
+   * True when the answers given so far for `field` include any of `values`.
+   * Drives follow-up questions that only make sense after an earlier choice.
+   */
+  picked: (field: string, ...values: string[]) => boolean;
 }
 
 export interface DomainQuestion {
@@ -124,6 +129,12 @@ export interface DomainQuestion {
   when?: (ctx: QuestionContext) => boolean;
   /** Optional dynamic overrides, e.g. a prompt that names detected items. */
   build?: (ctx: QuestionContext) => Partial<Question>;
+  /**
+   * Marks a question that only appears after an earlier answer. Follow-ups are
+   * added on top of the base question budget so they never push out a core
+   * question such as constraints.
+   */
+  followUp?: boolean;
 }
 
 export interface DomainTextContext {

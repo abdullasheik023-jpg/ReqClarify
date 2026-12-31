@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return validationError(parsed.error);
 
   try {
-    const plan = await getEngine().analyze(parsed.data.input);
+    const plan = await getEngine().analyze(parsed.data.input, parsed.data.answers ?? {});
     return NextResponse.json(plan);
   } catch (error) {
     if (error instanceof EngineUnavailableError) {

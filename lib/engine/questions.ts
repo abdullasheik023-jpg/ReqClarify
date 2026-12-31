@@ -2,7 +2,7 @@ import { domainForAnalysis } from "./analyzer";
 import { OUTCOME_OPTIONS } from "./domains/general";
 import type { DomainQuestion, QuestionContext } from "./domains/types";
 import { LIMITS } from "./limits";
-import type { Analysis, DimensionFinding, DimensionId, Question, QuestionOption } from "./schemas";
+import type { Analysis, Answers, DimensionFinding, DimensionId, Question, QuestionOption } from "./schemas";
 
 const FALLBACK_OUTCOMES: DomainQuestion = {
   id: "q-outcomes",
@@ -38,13 +38,38 @@ function toQuestion(definition: DomainQuestion, ctx: QuestionContext): Question 
 }
 
 /**
- * Picks the most relevant gaps for the detected project domain, then orders them
- * as a natural conversation. Deterministic: the same input always yields the same questions.
+ * Collects the option values the user has already chosen, grouped by the field
+ * each question configures. Values are checked against the question's own
+ * options so tampered or stale answers cannot switch follow-up questions on.
  */
-export function buildQuestions(analysis: Analysis): Question[] {
+function collectPicks(domainQuestions: DomainQuestion[], answers: Answers): Map<string, Set<string>> {
+  const picks = new Map<string, Set<string>>();
+  for (const definition of domainQuestions) {
+    if (!definition.field) continue;
+    const answer = answers[definition.id];
+    if (!answer || answer.kind !== "choice") continue;
+    const allowed = new Set((definition.options ?? []).map((option) => option.value));
+    const bucket = picks.get(definition.field) ?? new Set<string>();
+    for (const value of answer.values) {
+      if (allowed.has(value)) bucket.add(value);
+    }
+    if (bucket.size > 0) picks.set(definition.field, bucket);
+  }
+  return picks;
+}
+
+/**
+ * Picks the most relevant gaps for the detected project domain, then orders them
+ * as a natural conversation. Follow-up questions appear once the answers they
+ * depend on are given. Deterministic: the same input and answers always yield
+ * the same questions.
+ */
+export function buildQuestions(analysis: Analysis, answers: Answers = {}): Question[] {
   const domain = domainForAnalysis(analysis);
   const findings = new Map<DimensionId, DimensionFinding>();
   for (const item of analysis.findings) findings.set(item.id, item);
+
+  const picks = collectPicks(domain.questions, answers);
 
   const ctx: QuestionContext = {
     input: analysis.input,
@@ -60,20 +85,39 @@ export function buildQuestions(analysis: Analysis): Question[] {
         summary: "",
         evidence: [],
       },
+    picked: (field, ...values) => {
+      const bucket = picks.get(field);
+      if (!bucket) return false;
+      return values.some((value) => bucket.has(value));
+    },
   };
 
-  const candidates = [...domain.questions, FALLBACK_OUTCOMES].filter((definition) =>
-    definition.when ? definition.when(ctx) : true,
-  );
+  const definitions =
+    domain.questions.some((definition) => definition.field === "outcomes")
+      ? domain.questions
+      : [...domain.questions, FALLBACK_OUTCOMES];
 
-  const seen = new Set<string>();
+  const candidates = definitions.filter((definition) => (definition.when ? definition.when(ctx) : true));
+
+  const seenIds = new Set<string>();
+  const seenFields = new Set<string>();
   const unique = candidates.filter((definition) => {
-    if (seen.has(definition.id)) return false;
-    seen.add(definition.id);
+    if (seenIds.has(definition.id)) return false;
+    const fieldKey = definition.field && definition.kind !== "text" ? definition.field : null;
+    if (fieldKey) {
+      if (seenFields.has(fieldKey)) return false;
+      seenFields.add(fieldKey);
+    }
+    seenIds.add(definition.id);
     return true;
   });
 
-  const ranked = [...unique].sort((a, b) => b.priority - a.priority).slice(0, LIMITS.maxQuestions);
+  const base = unique.filter((definition) => !definition.followUp);
+  const followUps = unique.filter((definition) => definition.followUp);
+
+  const rankedBase = [...base].sort((a, b) => b.priority - a.priority).slice(0, LIMITS.maxQuestions);
+  const rankedFollowUps = [...followUps].sort((a, b) => b.priority - a.priority).slice(0, LIMITS.maxFollowUps);
+  const ranked = [...rankedBase, ...rankedFollowUps];
   ranked.sort((a, b) => a.order - b.order || b.priority - a.priority || a.id.localeCompare(b.id));
 
   return ranked.map((definition) => toQuestion(definition, ctx));

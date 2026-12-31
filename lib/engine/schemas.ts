@@ -23,6 +23,11 @@ export const DOMAIN_IDS = [
   "ecommerce",
   "education",
   "software",
+  "food-delivery",
+  "agriculture",
+  "finance",
+  "recruitment",
+  "social",
   "general",
 ] as const;
 
@@ -162,7 +167,10 @@ export const inputFieldSchema = z
   .min(LIMITS.inputMin, `Please add a little more detail — at least ${LIMITS.inputMin} characters.`)
   .max(LIMITS.inputMax, `Keep the request under ${LIMITS.inputMax} characters.`);
 
-export const analyzeRequestSchema = z.object({ input: inputFieldSchema });
+export const analyzeRequestSchema = z.object({
+  input: inputFieldSchema,
+  answers: answersSchema.optional(),
+});
 export type AnalyzeRequest = z.infer<typeof analyzeRequestSchema>;
 
 export const briefRequestSchema = z.object({

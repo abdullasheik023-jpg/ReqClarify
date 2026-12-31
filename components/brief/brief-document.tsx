@@ -94,7 +94,7 @@ export function BriefDocument({ brief }: { brief: ProjectBrief }) {
   return (
     <article
       aria-label="Project brief"
-      className="min-w-0 overflow-hidden rounded-xl border border-line bg-background shadow-[0_30px_70px_-48px_rgba(11,31,58,0.4)]"
+      className="min-w-0 overflow-hidden rounded-xl border border-line bg-background wrap-anywhere shadow-[0_30px_70px_-48px_rgba(11,31,58,0.4)]"
     >
       <header className="relative overflow-hidden bg-navy px-5 py-7 text-background sm:px-9 sm:py-9">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-blueprint opacity-50" />

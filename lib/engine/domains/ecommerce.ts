@@ -326,6 +326,33 @@ export const ecommerceDomain: DomainDefinition = {
           need: "Pay when the order arrives",
         },
       },
+      "payments-detail": {
+        gateway: {
+          title: "Hosted payment gateway",
+          detail: "A hosted payment provider such as Stripe or PayPal collects card details, so sensitive data never touches the store's servers.",
+          need: "Accept card payments safely",
+        },
+        confirmation: {
+          title: "Immediate transaction confirmation",
+          detail: "The customer sees a clear success or failure state as soon as payment completes, and the order is only placed after the provider confirms it.",
+          need: "Know immediately whether payment worked",
+        },
+        receipts: {
+          title: "Automatic receipts and invoices",
+          detail: "A receipt with order and payment reference is emailed after each successful payment.",
+          need: "Keep a record of what was paid",
+        },
+        refunds: {
+          title: "Refund handling",
+          detail: "Staff can refund an order from its record, the provider is called server-side, and the refund is logged against the order.",
+          need: "Refund a customer without leaving the back office",
+        },
+        retry: {
+          title: "Retry failed payments",
+          detail: "If payment fails, the cart is kept and the customer can retry with the same or another method.",
+          need: "Recover a failed payment without rebuilding the cart",
+        },
+      },
       delivery: {
         "home-delivery": {
           title: "Home delivery",
@@ -554,7 +581,27 @@ export const ecommerceDomain: DomainDefinition = {
       ],
       allowOther: true,
       otherLabel: "Another payment method",
-      when: (ctx) => !ctx.featureIds.has("payments"),
+    },
+    {
+      id: "q-ec-payments-detail",
+      field: "payments-detail",
+      dimension: "functional",
+      order: 75,
+      priority: 99,
+      kind: "multi",
+      prompt: "What should the payment flow include?",
+      help: "This follow-up appears because online payment was selected.",
+      options: [
+        { value: "gateway", label: "Hosted payment gateway", hint: "Card details never touch your servers" },
+        { value: "confirmation", label: "Transaction confirmation", hint: "Customer sees success or failure immediately" },
+        { value: "receipts", label: "Automatic receipts or invoices", hint: "Emailed after each successful payment" },
+        { value: "refunds", label: "Refund handling", hint: "Refund from the order record with an audit trail" },
+        { value: "retry", label: "Retry failed payments", hint: "Customer can retry without losing the cart" },
+      ],
+      allowOther: true,
+      otherLabel: "Something else",
+      followUp: true,
+      when: (ctx) => ctx.picked("payments", "card", "upi", "bank-transfer"),
     },
     {
       id: "q-ec-delivery",

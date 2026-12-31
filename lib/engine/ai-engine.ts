@@ -1,5 +1,5 @@
 import { EngineUnavailableError, type BriefGenerationRequest, type ClarificationEngine } from "./contract";
-import type { ClarificationPlan, ProjectBrief } from "./schemas";
+import type { Answers, ClarificationPlan, ProjectBrief } from "./schemas";
 
 /**
  * Reserved integration point for a future AI model.
@@ -18,7 +18,7 @@ export const aiEngineStub: ClarificationEngine = {
   id: "ai",
   label: "AI engine (not configured)",
 
-  async analyze(_input: string): Promise<ClarificationPlan> {
+  async analyze(_input: string, _answers?: Answers): Promise<ClarificationPlan> {
     throw new EngineUnavailableError(
       "The AI engine is selected but has not been implemented. Set REQCLARIFY_ENGINE=rules or implement lib/engine/ai-engine.ts.",
     );

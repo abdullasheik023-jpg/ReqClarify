@@ -42,6 +42,17 @@ export function WorkspaceFlow() {
   const [error, setError] = useState<string | null>(null);
   const bootedRef = useRef(false);
   const topRef = useRef<HTMLDivElement>(null);
+  const indexRef = useRef(0);
+  const planRef = useRef<ClarificationPlan | null>(null);
+  const refreshTicketRef = useRef(0);
+
+  useEffect(() => {
+    indexRef.current = index;
+  }, [index]);
+
+  useEffect(() => {
+    planRef.current = plan;
+  }, [plan]);
 
   const scrollToTop = useCallback(() => {
     requestAnimationFrame(() => {
@@ -133,6 +144,52 @@ export function WorkspaceFlow() {
     });
   }
 
+  /**
+   * Rebuilds the question list from the answers given so far so follow-up
+   * questions appear (or disappear) as choices change. The current question is
+   * tracked by id, so the list can grow without moving the user.
+   */
+  const refreshQuestions = useCallback(
+    async (nextAnswers: Answers) => {
+      const ticket = refreshTicketRef.current + 1;
+      refreshTicketRef.current = ticket;
+      try {
+        const response = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ input: input.trim(), answers: nextAnswers }),
+        });
+        if (!response.ok) return;
+        const data: unknown = await response.json().catch(() => null);
+        const parsed = clarificationPlanSchema.safeParse(data);
+        if (!parsed.success || ticket !== refreshTicketRef.current) return;
+        const previous = planRef.current;
+        if (!previous) return;
+        const currentId = previous.questions[indexRef.current]?.id;
+        const nextQuestions = parsed.data.questions;
+        const foundIndex = currentId ? nextQuestions.findIndex((item) => item.id === currentId) : -1;
+        const nextIndex =
+          foundIndex >= 0 ? foundIndex : Math.min(indexRef.current, Math.max(0, nextQuestions.length - 1));
+        setPlan({ analysis: parsed.data.analysis, questions: nextQuestions });
+        setIndex(nextIndex);
+      } catch {
+        // A failed refresh keeps the questions already on screen; the brief is
+        // still built from the answers because the server recomputes them.
+      }
+    },
+    [input],
+  );
+
+  function answerAndFollowUp(questionId: string, answer: RawAnswer | undefined) {
+    setAnswer(questionId, answer);
+    const next: Answers = { ...answers };
+    if (answer === undefined) delete next[questionId];
+    else next[questionId] = answer;
+    if (answer === undefined || answer.kind === "choice") {
+      void refreshQuestions(next);
+    }
+  }
+
   function goToQuestion(nextIndex: number) {
     setError(null);
     setIndex(nextIndex);
@@ -194,6 +251,7 @@ export function WorkspaceFlow() {
   }
 
   function editRequest() {
+    clearDraft();
     setError(null);
     setAnalysing(false);
     setGenerating(false);
@@ -272,7 +330,7 @@ export function WorkspaceFlow() {
               isLast={index === total - 1}
               generating={generating}
               error={error}
-              onAnswer={(answer) => setAnswer(question.id, answer)}
+              onAnswer={(answer) => answerAndFollowUp(question.id, answer)}
               onBack={goBack}
               onNext={goNext}
               onSkip={skipCurrent}

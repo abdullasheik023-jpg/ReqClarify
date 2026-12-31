@@ -9,7 +9,7 @@ const PRODUCT_LINKS = [
 ];
 
 const BUILD_FACTS = [
-  "Rule-based engine v1",
+  "Rule-based engine v2",
   "No AI model connected",
   "No account required",
   "Briefs travel in the report link",
