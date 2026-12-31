@@ -75,6 +75,8 @@ The share-link E2E spec inserts an already-expired row to test the expired state
 | `npx playwright install --with-deps chromium` | Success |
 | `npm run test:e2e` | **7 passed / 4 skipped** — the 4 tests in `e2e/share-link.spec.ts` were reported as skipped (`- 8 … - 11`) |
 
+**Pull-request run on the submission branch** (`v0/final-submission-package`, commit `bf69673`): [`52925442438`](https://github.com/abdullasheik023-jpg/ReqClarify/actions/runs/52925442438) — conclusion **success** (1 m 8 s). Same test counts (10 Vitest files passed; Playwright **7 passed / 4 skipped**), the new “Report whether the database secret is available” step ran, and the Vercel preview deployment for the same commit completed successfully.
+
 ### `DATABASE_URL` repository secret status
 
 **Status: not configured.** Evidence from the CI run log for `6268277`:
@@ -167,6 +169,8 @@ Run: `npm run verify:production` → `scripts/verify-production.mjs`, started `2
 | `next build` route list | Includes `○ /icon.svg`, `○ /apple-icon.png`, `○ /robots.txt`, `○ /sitemap.xml` |
 | `GET /icon.svg`, `/apple-icon.png`, `/robots.txt`, `/sitemap.xml` | `200` with correct content types (`image/svg+xml`, `image/png`, `text/plain`, `application/xml`) |
 | `<head>` of `/` | `<link rel="icon" href="/icon.svg…">` and `<link rel="apple-touch-icon" href="/apple-icon.png…">` |
+| Local production build + database (`next start -p 3105`, `DATABASE_URL` exported) → `VERIFY_BASE=http://127.0.0.1:3105 node scripts/verify-production.mjs` | **28 / 28 checks passed** on the branch build |
+| Same build with `DATABASE_URL` removed | `POST /api/links` → `503 storage_unavailable` with the “Share links are not available right now” message — the documented graceful fallback |
 
 ---
 
@@ -182,6 +186,7 @@ Run: `npm run verify:production` → `scripts/verify-production.mjs`, started `2
 - GitHub Actions pipeline complete and green on `main`; database-dependent tests run automatically when `DATABASE_URL` exists and are reported as skipped when it does not.
 - Documentation package (this folder), 16 production screenshots, judge PDF (`report/ReqClarify-Product-Report.pdf`), submission details, quality audit.
 - Small polish on the submission branch: app icon + Apple touch icon (removes the `/favicon.ico` 404 the browser logged on `6268277`), `robots.txt`, `sitemap.xml`, CI availability notice + manual dispatch trigger, `verify:production` and `build:report-pdf` scripts.
+- Submission branch re-verified after those changes: `tsc --noEmit` clean, 129/129 Vitest, `next build` clean (new routes `/icon.svg`, `/apple-icon.png`, `/robots.txt`, `/sitemap.xml`), 11/11 Playwright, 28/28 local production walkthrough, PR CI green, Vercel preview deployed.
 
 ### Pending (needs a human action, no code change)
 
