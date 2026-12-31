@@ -8,6 +8,7 @@ No AI model is connected. The engine is a transparent, deterministic rule-based 
 - Engine version: `rule-based engine v2` (`2.0.0`)
 - Brief report version: `1.0`
 - New in this release: **short share links** for briefs (Neon Postgres), **domain discovery** for ambiguous requests, rate-limited and size-capped APIs, and a Playwright end-to-end suite wired into GitHub Actions
+- **Documentation package:** [`docs/`](./docs/README.md) — full project documentation, verification log, copy-ready submission details, quality audit, production screenshots, and the judge-facing PDF report [`docs/report/ReqClarify-Product-Report.pdf`](./docs/report/ReqClarify-Product-Report.pdf)
 
 ---
 
@@ -172,6 +173,7 @@ To add a model: implement those two methods in `lib/engine/ai-engine.ts`, valida
 - Input validation: length limits, option allow-lists, answer shape limits, tamper resistance
 - Hardened APIs: JSON body size caps (413), per-client rate limits (429 + `Retry-After`), `Cache-Control: no-store`
 - Security headers in `next.config.ts` (`nosniff`, referrer policy, HSTS, frame options, permissions policy)
+- App icon (`app/icon.svg`), Apple touch icon (`app/apple-icon.png`), `robots.txt` and `sitemap.xml` (API, workspace and shared briefs are not indexed)
 - Responsive layouts verified from 320px to 1920px, including automated phone-viewport checks
 - 129 Vitest tests (unit, domain discovery, API hardening, share links, regression, PDF, export, fuzz) and 11 Playwright end-to-end tests
 - GitHub Actions CI: typecheck → Vitest → production build → Playwright on the production server
@@ -276,6 +278,8 @@ npm run start        # serve the production build
 npm run typecheck    # tsc --noEmit
 npm test             # vitest run
 npm run test:e2e     # playwright test (needs `npm run build` first; starts the build on port 3100)
+npm run verify:production  # 28 checks against the live site + fresh docs/screenshots
+npm run build:report-pdf   # rebuild docs/report/ReqClarify-Product-Report.pdf from report.html
 ```
 
 The end-to-end tests start the production server on port 3100 (`PLAYWRIGHT_PORT` overrides it). Locally they use the installed Google Chrome; in CI, `npx playwright install --with-deps chromium` provides the browser. Share-link specs run whenever `DATABASE_URL` is available (they read it from `.env.development.local` locally, or from the `DATABASE_URL` secret in CI) and are skipped with a clear message when it is not.
@@ -319,7 +323,7 @@ npm run build && npm run test:e2e   # Playwright against the production build (1
 | `e2e/share-link.spec.ts` | Create a share link, open `/b/<id>` in a second tab and confirm the same brief; unknown / malformed / expired links show their dedicated states; invalid payloads rejected by `/api/links` (skipped when `DATABASE_URL` is absent) |
 | `e2e/mobile.spec.ts` | Home → workspace → brief at a 375×720 touch viewport with no horizontal overflow and tappable primary actions |
 
-CI (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests: `npm ci` → `npm run typecheck` → `npm run test` → `npm run build` → `npx playwright install --with-deps chromium` → `npm run test:e2e`. Add a `DATABASE_URL` repository secret to include the share-link specs; without it they are reported as skipped.
+CI (`.github/workflows/ci.yml`) runs on every push to `main`, on pull requests, and manually (`workflow_dispatch`): `npm ci` → `npm run typecheck` → `npm run test` → `npm run build` → `npx playwright install --with-deps chromium` → `npm run test:e2e`. Add a `DATABASE_URL` repository secret to include the share-link specs; without it they are reported as skipped and a job-summary line states that the secret is not set. Step-by-step instructions are in [`docs/VERIFICATION.md`](./docs/VERIFICATION.md).
 
 Manual QA checklist (performed on the deployed build):
 

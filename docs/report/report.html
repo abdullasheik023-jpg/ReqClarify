@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ReqClarify — Product Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #0b1f3a;
+    --navy-deep: #071528;
+    --navy-soft: #1c3a5c;
+    --brand: #1f5ae0;
+    --brand-strong: #1745b5;
+    --tint: #e9effc;
+    --surface: #f4f7fb;
+    --line: #dde5f0;
+    --ink: #0b1f3a;
+    --body: #33465d;
+    --muted: #5a6a80;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @page { size: A4; margin: 0; }
+
+  html, body { background: #ffffff; }
+
+  body {
+    font-family: "Inter", -apple-system, "Segoe UI", sans-serif;
+    color: var(--body);
+    font-size: 9.6pt;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 { font-family: "Sora", "Inter", sans-serif; color: var(--ink); font-weight: 700; letter-spacing: -0.02em; }
+
+  .page {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    padding: 15mm 15mm 15mm;
+    background: #ffffff;
+    overflow: hidden;
+    break-after: page;
+  }
+  .page:last-child { break-after: auto; }
+  .page.dark { background: var(--navy-deep); color: rgba(255,255,255,0.86); }
+
+  /* ---------- shared page chrome ---------- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7mm; }
+  .topbar .brand { display: flex; align-items: center; gap: 2.2mm; }
+  .topbar .brand .mark { width: 6.4mm; height: 6.4mm; border-radius: 1.6mm; background: var(--navy); display: grid; place-items: center; }
+  .topbar .brand .mark svg { width: 4.4mm; height: 4.4mm; }
+  .topbar .brand span { font-family: "Sora", sans-serif; font-weight: 600; font-size: 9.6pt; color: var(--ink); letter-spacing: -0.01em; }
+  .topbar .doc { font-size: 7.4pt; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); font-weight: 600; }
+
+  .eyebrow { font-size: 7.2pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: var(--brand); margin-bottom: 2mm; }
+  h2.title { font-size: 19pt; line-height: 1.14; margin-bottom: 3.5mm; }
+  .lede { font-size: 10.6pt; line-height: 1.5; color: var(--navy-soft); margin-bottom: 5mm; }
+  p + p { margin-top: 2.6mm; }
+  .small { font-size: 8.2pt; color: var(--muted); }
+  .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 8.2pt; }
+
+  .footer {
+    position: absolute; left: 15mm; right: 15mm; bottom: 7mm;
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-top: 0.3mm solid var(--line); padding-top: 2mm;
+    font-size: 7.2pt; color: var(--muted); letter-spacing: 0.02em;
+  }
+  .page.dark .footer { border-color: rgba(255,255,255,0.16); color: rgba(255,255,255,0.55); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+  .card { background: var(--surface); border: 0.3mm solid var(--line); border-radius: 2.6mm; padding: 4.2mm 4.6mm; }
+  .card h3 { font-size: 10.2pt; margin-bottom: 1.8mm; }
+  .card p { font-size: 8.8pt; line-height: 1.45; }
+  .card .tag { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.12em; color: var(--brand); font-weight: 600; margin-bottom: 1.2mm; }
+
+  ul.ticks { list-style: none; display: flex; flex-direction: column; gap: 1.5mm; }
+  ul.ticks li { position: relative; padding-left: 4.6mm; font-size: 8.9pt; line-height: 1.42; }
+  ul.ticks li::before {
+    content: ""; position: absolute; left: 0; top: 1.2mm; width: 2.4mm; height: 2.4mm; border-radius: 50%;
+    background: var(--tint); border: 0.3mm solid var(--brand);
+  }
+  ul.ticks li strong { color: var(--ink); font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.4; }
+  th { text-align: left; font-size: 7.1pt; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-weight: 600; padding: 0 2.4mm 1.6mm 0; border-bottom: 0.35mm solid var(--ink); }
+  td { padding: 1.9mm 2.4mm 1.9mm 0; border-bottom: 0.25mm solid var(--line); vertical-align: top; }
+  td strong { color: var(--ink); font-weight: 600; }
+  td:last-child, th:last-child { padding-right: 0; }
+  tr.accent td { background: var(--tint); }
+
+  .chip { display: inline-flex; align-items: center; gap: 1.4mm; padding: 0.9mm 2.4mm; border-radius: 99mm; font-size: 7.6pt; font-weight: 500; border: 0.3mm solid var(--line); background: #ffffff; color: var(--navy-soft); white-space: nowrap; }
+  .chip.solid { background: var(--navy); color: #ffffff; border-color: var(--navy); }
+  .chip.brand { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+  .chip.tint { background: var(--tint); border-color: #cfdcf7; color: var(--brand-strong); }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.6mm; }
+
+  figure.shot { margin: 0; }
+  figure.shot img { display: block; width: 100%; height: auto; border-radius: 2.4mm; border: 0.3mm solid var(--line); background: var(--surface); }
+  figure.shot figcaption { margin-top: 2.2mm; font-size: 7.9pt; color: var(--muted); line-height: 1.4; }
+  figure.shot figcaption strong { color: var(--ink); font-weight: 600; }
+
+  .callout { border-left: 0.9mm solid var(--brand); background: var(--tint); border-radius: 0 2.4mm 2.4mm 0; padding: 3.4mm 4.4mm; font-size: 8.8pt; line-height: 1.45; color: var(--navy-soft); }
+  .callout strong { color: var(--ink); }
+
+  .kv { display: grid; grid-template-columns: 34mm 1fr; row-gap: 2mm; column-gap: 3mm; font-size: 8.8pt; }
+  .kv dt { color: var(--muted); font-size: 7.6pt; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; padding-top: 0.5mm; }
+  .kv dd { color: var(--ink); font-weight: 500; }
+  .kv dd small { display: block; font-weight: 400; color: var(--muted); font-size: 8pt; }
+
+  /* ================= COVER ================= */
+  .cover { padding: 0; display: flex; flex-direction: column; }
+  .cover .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.045) 0.25mm, transparent 0.25mm),
+      linear-gradient(90deg, rgba(255,255,255,0.045) 0.25mm, transparent 0.25mm);
+    background-size: 9mm 9mm;
+  }
+  .cover .glow { position: absolute; right: -40mm; top: 120mm; width: 140mm; height: 140mm; border-radius: 50%; background: radial-gradient(circle, rgba(31,90,224,0.35), rgba(31,90,224,0) 68%); }
+  .cover .inner { position: relative; padding: 20mm 18mm 18mm; display: flex; flex-direction: column; height: 100%; }
+  .cover .brand { display: flex; align-items: center; gap: 3mm; }
+  .cover .brand .mark { width: 9mm; height: 9mm; border-radius: 2.4mm; background: #ffffff; display: grid; place-items: center; }
+  .cover .brand .mark svg { width: 6.2mm; height: 6.2mm; }
+  .cover .brand span { font-family: "Sora", sans-serif; font-weight: 600; font-size: 13pt; color: #ffffff; letter-spacing: -0.01em; }
+  .cover .hero { margin-top: 34mm; max-width: 168mm; }
+  .cover .hero .eyebrow { color: #8fb0ff; margin-bottom: 5mm; font-size: 7.6pt; }
+  .cover .hero h1 { color: #ffffff; font-size: 33pt; line-height: 1.08; margin-bottom: 7mm; }
+  .cover .hero .lead { font-size: 12pt; line-height: 1.5; color: rgba(255,255,255,0.82); max-width: 150mm; }
+  .cover .meta { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm 6mm; padding-top: 8mm; border-top: 0.3mm solid rgba(255,255,255,0.18); }
+  .cover .meta dt { font-size: 6.9pt; text-transform: uppercase; letter-spacing: 0.15em; color: #8fb0ff; font-weight: 600; margin-bottom: 1.2mm; }
+  .cover .meta dd { font-size: 9.2pt; color: #ffffff; line-height: 1.35; }
+  .cover .meta dd small { display: block; font-size: 7.6pt; color: rgba(255,255,255,0.6); margin-top: 0.6mm; }
+  .cover .steps { margin-top: 7mm; display: flex; gap: 4mm; align-items: center; font-family: "Sora", sans-serif; font-size: 8.4pt; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; }
+  .cover .steps b { color: #8fb0ff; font-weight: 600; margin-right: 1.4mm; }
+  .cover .steps i { font-style: normal; color: rgba(255,255,255,0.35); }
+
+  /* ================= EXEC SUMMARY ================= */
+  .exec { display: grid; grid-template-columns: 1fr 52mm; gap: 8mm; }
+  .toc { background: var(--surface); border: 0.3mm solid var(--line); border-radius: 2.6mm; padding: 4.4mm 4.6mm; height: fit-content; }
+  .toc .tag { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.14em; color: var(--brand); font-weight: 600; margin-bottom: 2.4mm; }
+  .toc ol { list-style: none; display: flex; flex-direction: column; gap: 1.7mm; }
+  .toc li { display: flex; justify-content: space-between; gap: 3mm; font-size: 8.2pt; color: var(--body); border-bottom: 0.25mm dotted var(--line); padding-bottom: 1.4mm; }
+  .toc li b { color: var(--ink); font-weight: 600; }
+  .toc li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .glance { margin-top: 4mm; border: 0.3mm solid var(--line); border-radius: 2.6mm; overflow: hidden; }
+  .glance .head { background: var(--navy); color: #ffffff; font-family: "Sora", sans-serif; font-weight: 600; font-size: 8.4pt; padding: 2.2mm 4.4mm; display: flex; justify-content: space-between; }
+  .glance .head span:last-child { color: #8fb0ff; font-weight: 500; font-size: 7.2pt; letter-spacing: 0.12em; text-transform: uppercase; }
+  .glance table { font-size: 8.1pt; }
+  .glance td { padding: 1.35mm 4.4mm; }
+  .glance th { display: none; }
+  .glance td:first-child { width: 36mm; color: var(--muted); font-size: 7.3pt; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+
+  /* ================= WORKFLOW ================= */
+  .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-bottom: 5mm; }
+  .step { border: 0.3mm solid var(--line); border-radius: 2.6mm; padding: 3.8mm 4.2mm; background: #ffffff; }
+  .step .n { font-family: "Sora", sans-serif; font-weight: 700; font-size: 8pt; color: var(--brand); letter-spacing: 0.08em; }
+  .step h3 { font-size: 11.4pt; margin: 1mm 0 0.6mm; }
+  .step .route { font-family: "SFMono-Regular", Consolas, monospace; font-size: 7.6pt; color: var(--muted); margin-bottom: 1.8mm; }
+  .step p { font-size: 8.4pt; line-height: 1.42; }
+  .verified { margin-top: 4.4mm; display: flex; gap: 3mm; align-items: flex-start; background: var(--surface); border: 0.3mm solid var(--line); border-radius: 2.4mm; padding: 3mm 4mm; font-size: 8.2pt; line-height: 1.42; }
+  .verified b { color: var(--brand-strong); font-weight: 600; white-space: nowrap; }
+
+  /* ================= DIAGRAM ================= */
+  .diagram { display: flex; flex-direction: column; }
+  .tier { display: grid; gap: 4mm; }
+  .tier.c3 { grid-template-columns: repeat(3, 1fr); }
+  .tier.c2 { grid-template-columns: 2fr 1fr; }
+  .node { border: 0.35mm solid var(--line); border-radius: 2.6mm; padding: 3.2mm 3.8mm; background: #ffffff; }
+  .node .k { font-size: 6.9pt; text-transform: uppercase; letter-spacing: 0.13em; color: var(--muted); font-weight: 600; margin-bottom: 1.3mm; }
+  .node .t { font-family: "Sora", sans-serif; font-weight: 600; font-size: 9.4pt; color: var(--ink); margin-bottom: 1.2mm; }
+  .node .d { font-size: 7.9pt; line-height: 1.4; color: var(--body); }
+  .node.client { background: var(--tint); border-color: #c9d8f6; }
+  .node.api { border-color: #c9d8f6; }
+  .node.api .t { font-family: "SFMono-Regular", Consolas, monospace; font-size: 8.6pt; }
+  .node.engine { background: var(--navy); border-color: var(--navy); color: rgba(255,255,255,0.82); }
+  .node.engine .k { color: #8fb0ff; }
+  .node.engine .t { color: #ffffff; }
+  .node.engine .d { color: rgba(255,255,255,0.78); }
+  .node.engine .flow { display: flex; flex-wrap: wrap; gap: 1.4mm; margin-top: 2mm; }
+  .node.engine .flow span { font-family: "SFMono-Regular", Consolas, monospace; font-size: 7.2pt; padding: 0.8mm 2mm; border-radius: 1.2mm; background: rgba(255,255,255,0.1); color: #ffffff; }
+  .node.store { background: var(--surface); }
+  .arrows { display: grid; height: 6.6mm; }
+  .arrows.c3 { grid-template-columns: repeat(3, 1fr); }
+  .arrows.c2 { grid-template-columns: 2fr 1fr; }
+  .arrows span { position: relative; }
+  .arrows span::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 1.9mm; width: 0.35mm; margin-left: -0.17mm; background: var(--brand); }
+  .arrows span::after { content: ""; position: absolute; left: 50%; bottom: 0; margin-left: -1mm; border-left: 1mm solid transparent; border-right: 1mm solid transparent; border-top: 2mm solid var(--brand); }
+  .diag-note { margin-top: 4mm; font-size: 8pt; color: var(--muted); display: flex; gap: 2.4mm; align-items: center; }
+  .diag-note .dot { width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--brand); flex: none; }
+
+  /* ================= CODE / QUOTE ================= */
+  pre { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 7.7pt; line-height: 1.5; background: var(--navy); color: #dbe6ff; border-radius: 2.4mm; padding: 3.4mm 4mm; overflow: hidden; white-space: pre-wrap; }
+  pre .c { color: #8fb0ff; }
+  .quote { font-family: "Sora", sans-serif; font-weight: 600; font-size: 13pt; line-height: 1.3; color: var(--ink); letter-spacing: -0.015em; }
+  .quote small { display: block; font-family: "Inter", sans-serif; font-weight: 400; font-size: 8.4pt; color: var(--muted); margin-top: 2mm; letter-spacing: 0; line-height: 1.45; }
+
+  /* ================= SCREENSHOTS ================= */
+  .shot-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 4.4mm; }
+  .phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 4.4mm; }
+  .phones figure.shot img { width: 100%; }
+  .phones figcaption { text-align: center; }
+
+  /* ================= LISTS ================= */
+  .col-list { display: flex; flex-direction: column; gap: 2.2mm; }
+  .col-list .item { display: grid; grid-template-columns: 6mm 1fr; gap: 1.6mm; font-size: 8.7pt; line-height: 1.42; }
+  .col-list .item .marker { font-family: "Sora", sans-serif; font-weight: 700; font-size: 8pt; color: var(--brand); padding-top: 0.2mm; }
+  .col-list .item b { color: var(--ink); font-weight: 600; }
+  .col-list .item span { color: var(--body); }
+
+  .dark .closing-title { font-size: 34pt; color: #ffffff; line-height: 1.05; letter-spacing: -0.03em; }
+  .dark .closing-sub { font-size: 12.5pt; color: rgba(255,255,255,0.8); margin-top: 4mm; max-width: 150mm; line-height: 1.45; }
+  .dark a { color: #ffffff; text-decoration: none; border-bottom: 0.3mm solid rgba(143,176,255,0.6); }
+  .link-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-top: 10mm; }
+  .link-card { border: 0.3mm solid rgba(255,255,255,0.18); border-radius: 2.6mm; padding: 4mm 4.6mm; background: rgba(255,255,255,0.04); }
+  .link-card .k { font-size: 6.9pt; text-transform: uppercase; letter-spacing: 0.15em; color: #8fb0ff; font-weight: 600; margin-bottom: 1.4mm; }
+  .link-card .v { font-family: "Sora", sans-serif; font-size: 9.6pt; line-height: 1.35; color: #ffffff; overflow-wrap: break-word; }
+  .link-card .d { font-size: 8pt; color: rgba(255,255,255,0.62); margin-top: 1.2mm; line-height: 1.4; }
+  .closing-foot { margin-top: auto; padding-top: 6mm; border-top: 0.3mm solid rgba(255,255,255,0.18); display: flex; justify-content: space-between; font-size: 8pt; color: rgba(255,255,255,0.6); }
+</style>
+</head>
+<body>
+
+<!-- ======================================================= 01 COVER -->
+<section class="page dark cover" data-page="cover">
+  <div class="grid-bg"></div>
+  <div class="glow"></div>
+  <div class="inner">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#0b1f3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg>
+      </span>
+      <span>ReqClarify</span>
+    </div>
+
+    <div class="hero">
+      <div class="eyebrow">BuildWithBold Hackathon &nbsp;·&nbsp; Round 2 Final Submission &nbsp;·&nbsp; Product Report</div>
+      <h1>Turn a vague request into a brief your team can build.</h1>
+      <p class="lead">ReqClarify reads a rough project idea, shows what is missing, asks questions that fit that kind of project, and assembles a traceable project brief you can export as PDF, Markdown or JSON — or share behind a short link.</p>
+    </div>
+
+    <dl class="meta">
+      <div><dt>Live product</dt><dd>reqclarify.vercel.app<small>Vercel · project “reqclarify”</small></dd></div>
+      <div><dt>Repository</dt><dd>github.com/abdullasheik023-jpg/ReqClarify<small>commit 6268277 · main</small></dd></div>
+      <div><dt>Engine</dt><dd>Rule-based engine v2 · 2.0.0<small>Deterministic · no AI model connected</small></dd></div>
+      <div><dt>Stack</dt><dd>Next.js 16 · React 19 · TypeScript<small>Tailwind v4 · Neon Postgres · Vitest · Playwright</small></dd></div>
+      <div><dt>Verification</dt><dd>129 unit · 11 E2E · 28 live checks<small>All executed on 31 December 2026</small></dd></div>
+      <div><dt>Prepared</dt><dd>31 December 2026<small>Documentation, screenshots and evidence in /docs</small></dd></div>
+    </dl>
+
+    <div class="steps">
+      <span><b>01</b>Describe</span><i>→</i>
+      <span><b>02</b>Clarify</span><i>→</i>
+      <span><b>03</b>Brief</span><i>·</i>
+      <span>copy · download PDF / Markdown / JSON · share link</span>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= 02 EXECUTIVE SUMMARY -->
+<section class="page" data-page="executive-summary">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">Product Report</div>
+  </div>
+
+  <div class="exec">
+    <div>
+      <div class="eyebrow">Executive summary</div>
+      <h2 class="title">A clarification engine that shows its work.</h2>
+      <p class="lede">ReqClarify is a web workspace that turns a rough project request into a structured, traceable project brief.</p>
+      <p>The user describes what they want to build. ReqClarify shows which of ten requirement dimensions are already covered and which are missing, asks a short set of questions chosen for <strong>that kind of project</strong>, and assembles a twelve-section brief in which every requirement is tied back to the request or the answer that produced it.</p>
+      <p>The clarification engine is a transparent rule-based system — no AI model is connected, and the product says so. Eleven domains (ten scored plus a general fallback) carry <strong>94 questions</strong> with their own answer options, answer-to-requirement maps and follow-up predicates. When a request fits more than one domain, the first question asks which one applies and re-analyses the request in place; when an earlier answer opens a new topic, an answer-driven follow-up is added on top of the seven-question budget.</p>
+      <p>Briefs can be copied, exported as Markdown, JSON or a real multi-page PDF report, and published behind a short link that expires after 180 days. The product is live on Vercel, backed by Neon Postgres for share links, and covered by 129 unit tests, 11 browser end-to-end tests, a GitHub Actions pipeline and a 28-check walkthrough of the production site.</p>
+
+      <div class="callout" style="margin-top:4mm">
+        <strong>Honesty is a feature.</strong> Nothing is presented as a user requirement unless the user said it. Every item carries a source — <em>input</em>, <em>answer</em>, <em>inferred</em> or <em>assumed</em> — with a trace line. Unanswered dimensions become open questions, not invented facts.
+      </div>
+    </div>
+
+    <aside class="toc">
+      <div class="tag">Contents</div>
+      <ol>
+        <li><b>01</b> <span style="flex:1">Executive summary</span><span>2</span></li>
+        <li><b>02</b> <span style="flex:1">Problem &amp; solution</span><span>3</span></li>
+        <li><b>03</b> <span style="flex:1">How ReqClarify works</span><span>4</span></li>
+        <li><b>04</b> <span style="flex:1">Context-aware clarification</span><span>5</span></li>
+        <li><b>05</b> <span style="flex:1">Key features</span><span>6</span></li>
+        <li><b>06</b> <span style="flex:1">Architecture</span><span>7</span></li>
+        <li><b>07</b> <span style="flex:1">The engine</span><span>8</span></li>
+        <li><b>08</b> <span style="flex:1">APIs, data &amp; security</span><span>9</span></li>
+        <li><b>09</b> <span style="flex:1">Verification &amp; evidence</span><span>10</span></li>
+        <li><b>10</b> <span style="flex:1">Screenshots</span><span>11–13</span></li>
+        <li><b>11</b> <span style="flex:1">Limitations &amp; roadmap</span><span>14</span></li>
+        <li><b>12</b> <span style="flex:1">Submission details</span><span>15</span></li>
+      </ol>
+      <div class="small" style="margin-top:3.2mm; line-height:1.4">Verified production<br /><strong style="color:var(--ink)">reqclarify.vercel.app</strong><br />commit 6268277</div>
+    </aside>
+  </div>
+
+  <div class="glance">
+    <div class="head"><span>ReqClarify at a glance</span><span>Verified 31 Dec 2026</span></div>
+    <table>
+      <tr><td>Workflow</td><td><strong>Describe → Clarify → Brief</strong> — no account, no setup, works on first visit</td></tr>
+      <tr><td>Domains</td><td><strong>10 scored domains + general fallback</strong> · 94 domain-specific questions (home automation 11, agriculture 10, healthcare 9, e-commerce 9, education 9, food delivery 8, finance 8, recruitment 8, social 8, software 7, general 7)</td></tr>
+      <tr><td>Analysis</td><td><strong>10 requirement dimensions</strong> — found / partial / missing, with domain confidence and evidence</td></tr>
+      <tr><td>Brief</td><td><strong>12 numbered sections</strong> · FR / NFR / SM IDs · source tags and trace lines · completeness summary</td></tr>
+      <tr><td>Outputs</td><td>PDF report · Markdown · JSON · copy · print · <strong>share link</strong> (/b/&lt;12-char id&gt;, 72-bit random, 180-day expiry)</td></tr>
+      <tr><td>Automation</td><td><strong>129 Vitest tests · 11 Playwright tests · GitHub Actions CI · 28 live production checks</strong> (all passed)</td></tr>
+      <tr><td>Live</td><td>https://reqclarify.vercel.app — Next.js 16 · React 19 · TypeScript · Neon Postgres · Vercel</td></tr>
+    </table>
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>02 / 15</span></div>
+</section>
+
+<!-- ======================================================= 03 PROBLEM & SOLUTION -->
+<section class="page" data-page="problem-solution">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">02 · Problem &amp; Solution</div>
+  </div>
+
+  <div class="eyebrow">Problem</div>
+  <h2 class="title">Requirements are discovered late — when they are expensive to fix.</h2>
+  <p class="lede">Most project ideas arrive as one loose sentence: “We need an app for our clinic” or “I want a home automation system that monitors the water tank.” Teams start building before the gaps are found.</p>
+
+  <table style="margin-bottom:5.4mm">
+    <thead><tr><th style="width:44mm">The usual fix</th><th>Why it fails</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A generic questionnaire</strong></td><td>The same questions and options for every idea. A home-automation project gets asked about online payments and product reviews, the user loses trust, and the answers never make it back into the brief.</td></tr>
+      <tr><td><strong>A blank document template</strong></td><td>It records requirements but does not help find them, cannot show what is missing, and cannot say where each requirement came from.</td></tr>
+      <tr><td><strong>An opaque “AI requirements generator”</strong></td><td>It can fabricate plausible-sounding features, cannot explain its reasoning, and hides which statements are facts and which are guesses.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="eyebrow">Solution</div>
+  <h2 class="title" style="margin-bottom:4.5mm">Find the gaps, ask the right questions, keep every answer traceable.</h2>
+
+  <div class="grid-3" style="gap:4mm 5mm">
+    <div class="card"><div class="tag">Step 1</div><h3>Understand first</h3><p>Before asking anything, the engine extracts domain, purpose, problem, users, capabilities, technology, platform, constraints — and the dimensions still missing.</p></div>
+    <div class="card"><div class="tag">Step 2</div><h3>Confirm the domain</h3><p>If the request fits more than one domain, the first question asks which kind of project it is. The pick re-runs the analysis, so every later question fits.</p></div>
+    <div class="card"><div class="tag">Step 3</div><h3>Ask only what is missing</h3><p>Questions come from the detected domain’s bank, are filtered by what the request already states, and are ranked by how much the missing answer matters.</p></div>
+    <div class="card"><div class="tag">Step 4</div><h3>Ask follow-ups</h3><p>Answers change the question list. “Stop the motor automatically” unlocks a question about sensing and motor control; “card payment” unlocks the payment flow.</p></div>
+    <div class="card"><div class="tag">Step 5</div><h3>Assemble a traceable brief</h3><p>Each requirement, constraint, integration and success measure is tagged input, answer, inferred or assumed, with a trace back to its source.</p></div>
+    <div class="card"><div class="tag">Step 6</div><h3>Export or share</h3><p>Copy, download Markdown, JSON or a PDF report. The brief travels in its own URL, or behind a short, unguessable link stored in Postgres.</p></div>
+  </div>
+
+  <div style="margin-top:7mm; padding-top:5.4mm; border-top:0.3mm solid var(--line)">
+    <div class="quote">“Nothing is presented as a user requirement unless the user said it.”
+      <small>Every item carries a source — input, answer, inferred or assumed — with a trace line back to the request or the answer that produced it. Unanswered dimensions become open questions, not invented facts. The engine is deterministic: the same request and answers always produce the same brief.</small>
+    </div>
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>03 / 15</span></div>
+</section>
+
+<!-- ======================================================= 04 HOW IT WORKS -->
+<section class="page" data-page="how-it-works">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">03 · How ReqClarify works</div>
+  </div>
+
+  <div class="eyebrow">The workflow</div>
+  <h2 class="title" style="margin-bottom:4.4mm">Three steps, one focused question at a time.</h2>
+
+  <div class="steps3">
+    <div class="step">
+      <div class="n">STEP 01</div>
+      <h3>Describe</h3>
+      <div class="route">/ &nbsp;and&nbsp; /workspace</div>
+      <p>Write the request in one paragraph (20–2,000 characters) or load one of six examples. Validation explains exactly what is missing; the draft autosaves in the browser and survives a refresh.</p>
+    </div>
+    <div class="step" style="border-color:#c9d8f6; background:var(--tint)">
+      <div class="n">STEP 02</div>
+      <h3>Clarify</h3>
+      <div class="route">/workspace</div>
+      <p>The analysis panel shows the domain, its evidence and the status of ten dimensions. One focused question at a time, with options that belong to this domain, a custom answer, or “Not sure — skip”.</p>
+    </div>
+    <div class="step">
+      <div class="n">STEP 03</div>
+      <h3>Brief</h3>
+      <div class="route">/brief?d=… &nbsp;or&nbsp; /b/&lt;id&gt;</div>
+      <p>Twelve numbered sections, a completeness summary and a source-tag legend. Download PDF, Markdown or JSON, copy, print, or create a short share link that stays active for 180 days.</p>
+    </div>
+  </div>
+
+  <figure class="shot">
+    <img src="../screenshots/03-clarify-question.png" alt="ReqClarify Clarify step" />
+    <figcaption><strong>The Clarify step on the live site.</strong> Left: the analysis panel — domain “Home automation”, evidence “lights, fans”, “2 of 10 dimensions found · 3 partial · 7 gaps to ask about”. Right: question 1 of 7 with four options that only make sense for a home-automation project, a “Why we ask” explanation, skip, and next.</figcaption>
+  </figure>
+
+  <div class="verified">
+    <b>Verified live</b>
+    <span>Home-automation request → 8 questions asked (7 base + 1 answer-driven follow-up, “How should the tank level be sensed and acted on?”) → brief “Smart Home Automation System”, 82% complete → Markdown, JSON and an 80 KB PDF downloaded → share link <span class="mono">/b/3ThIjVr-q7yf</span> created, copied, reopened and shown with expiry “Jun 29, 2027”.</span>
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>04 / 15</span></div>
+</section>
+
+<!-- ======================================================= 05 CONTEXT-AWARE -->
+<section class="page" data-page="context-aware">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">04 · Context-aware clarification</div>
+  </div>
+
+  <div class="eyebrow">Domain discovery</div>
+  <h2 class="title" style="margin-bottom:3.4mm">It asks the right question — or asks which project it is.</h2>
+  <p style="margin-bottom:4mm; max-width:168mm">Every request is scored against ten domains with weighted, word-bounded signals. The engine then decides how sure it is and acts on that confidence instead of guessing.</p>
+
+  <div class="grid-2" style="gap:6mm; align-items:start">
+    <figure class="shot">
+      <img src="../screenshots/11-domain-discovery.png" alt="Domain discovery question on the live site" />
+      <figcaption><strong>Close call.</strong> “A pharmacy app where patients order medicine with a cart and checkout” scores Healthcare 6 and E-commerce 5, so the first question asks which kind of project it is.</figcaption>
+    </figure>
+    <div>
+      <table>
+        <thead><tr><th>Result</th><th>Rule</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Settled</strong></td><td>best score ≥ 10, or leads the runner-up by ≥ 2</td><td>Questions go straight to that domain</td></tr>
+          <tr class="accent"><td><strong>Close call</strong></td><td>two domains within 2 points, leader &lt; 10</td><td>Discovery question with ranked candidates</td></tr>
+          <tr><td><strong>Loose match</strong></td><td>a single domain scores 2–3.5</td><td>Discovery question instead of guessing</td></tr>
+          <tr><td><strong>General</strong></td><td>nothing meaningful matched</td><td>General question bank</td></tr>
+        </tbody>
+      </table>
+      <div class="callout" style="margin-top:4mm">
+        <strong>Re-analysis, not just a label.</strong> Picking <em>E-commerce</em> re-runs the analysis with that domain hint: features, entities, questions and the final brief are all recomputed. The next question becomes “Who will use the store platform?” and the pick itself never leaks into the brief as a requirement.
+      </div>
+      <div class="chips" style="margin-top:4mm">
+        <span class="chip solid">From your input</span>
+        <span class="chip brand">From your answer</span>
+        <span class="chip tint">Inferred by engine</span>
+        <span class="chip">Assumed</span>
+      </div>
+      <p class="small" style="margin-top:2.2mm; line-height:1.45">Every item in the brief shows one of these four source tags plus a trace line — so a reader can tell a stated requirement from an assumption at a glance.</p>
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:6mm; margin-top:5.2mm; align-items:start">
+    <figure class="shot">
+      <img src="../screenshots/04-followup-question.png" alt="Answer-driven follow-up question" />
+      <figcaption><strong>Follow-up intelligence.</strong> Choosing “Stop the motor automatically” adds a question about how the tank level should be sensed and acted on — on top of the 7-question budget, never replacing a core question.</figcaption>
+    </figure>
+    <div>
+      <h3 style="font-size:11.4pt; margin-bottom:2.4mm">Questions that know the project</h3>
+      <ul class="ticks">
+        <li><strong>94 questions across 11 domains</strong> — each with its own options, hints, answer maps and follow-up predicates; options are never recycled across domains.</li>
+        <li><strong>Answer-driven follow-ups</strong> for home automation (motor control), e-commerce (card payment), food delivery (live tracking), agriculture (tank level), finance (bill reminders), recruitment (interview scheduling) and social (direct messaging).</li>
+        <li><strong>Cross-domain isolation is tested:</strong> no payments, bookings, partners or suppliers in a home-automation brief; no patient records in an e-commerce brief.</li>
+        <li><strong>Custom answers and skip</strong> on every question — unanswered dimensions become open questions rather than assumptions stated as fact.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>05 / 15</span></div>
+</section>
+
+<!-- ======================================================= 06 KEY FEATURES -->
+<section class="page" data-page="key-features">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">05 · Key features</div>
+  </div>
+
+  <div class="eyebrow">Key features</div>
+  <h2 class="title" style="margin-bottom:4.8mm">Everything needed to go from a loose idea to a brief — and nothing else.</h2>
+
+  <div class="grid-2" style="gap:5mm">
+    <div class="card" style="background:#fff">
+      <div class="tag">Describe</div>
+      <ul class="ticks">
+        <li>Landing-page hero composer and a gallery of six example requests</li>
+        <li>Validation with specific messages: empty, under 20 characters (“N to go”), over 2,000 characters</li>
+        <li>Draft autosave in the browser — an unfinished clarification survives a refresh</li>
+        <li>Editable original request at any point in the flow</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#fff">
+      <div class="tag">Clarify</div>
+      <ul class="ticks">
+        <li>Analysis panel: specificity label, domain with confidence and evidence, 10 dimensions marked found / partial / missing</li>
+        <li>Domain discovery question for ambiguous or loose matches, with in-place re-analysis</li>
+        <li>Question-specific options: single-select, multi-select, custom “Something else” (≤ 280 chars) and “Not sure — skip”</li>
+        <li>Answer-driven follow-up questions on top of the 7-question budget</li>
+        <li>“Why we ask” explanation, progress indicator, previous / next, start over</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#fff">
+      <div class="tag">Brief, export &amp; share</div>
+      <ul class="ticks">
+        <li>12 numbered sections with FR / NFR / SM IDs, source tags and trace lines</li>
+        <li>Completeness scoring with a per-dimension summary table</li>
+        <li>PDF final report — real multi-page A4 document with cover page, page numbers and header/footer</li>
+        <li>Markdown download, JSON download (schema version 2), copy Markdown, print view</li>
+        <li>Short share link <span class="mono">/b/&lt;12-char id&gt;</span> with copy button and expiry date</li>
+        <li>Dedicated expired, unknown / malformed and storage-unavailable states</li>
+      </ul>
+    </div>
+    <div class="card" style="background:#fff">
+      <div class="tag">Engineering &amp; reliability</div>
+      <ul class="ticks">
+        <li>Zod validation at every boundary; answers checked against each question’s own options</li>
+        <li>JSON body caps (413), per-client rate limits (429 + Retry-After), Cache-Control: no-store</li>
+        <li>Security headers: nosniff, referrer policy, HSTS, frame options, permissions policy</li>
+        <li>Optional storage — the whole product works without a database; the brief lives in its own URL</li>
+        <li>App icon, Apple touch icon, robots.txt and sitemap.xml</li>
+        <li>Responsive at 360, 375, 390, 768 and 1440 px with automated overflow checks</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:5mm">
+    <strong>Focused by design.</strong> ReqClarify has no accounts, dashboards or billing. The product stays on requirement clarification: describe, clarify, brief, export, share.
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>06 / 15</span></div>
+</section>
+
+<!-- ======================================================= 07 ARCHITECTURE -->
+<section class="page" data-page="architecture">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">06 · Architecture</div>
+  </div>
+
+  <div class="eyebrow">Architecture</div>
+  <h2 class="title" style="margin-bottom:4.4mm">A thin client, three validated APIs, one deterministic engine.</h2>
+
+  <div class="diagram">
+    <div class="tier">
+      <div class="node client">
+        <div class="k">Client · browser</div>
+        <div class="t">Next.js App Router pages · React 19 client components</div>
+        <div class="chips" style="margin-top:1.8mm">
+          <span class="chip">/ — landing &amp; hero composer</span>
+          <span class="chip">/workspace — Describe → Clarify</span>
+          <span class="chip">/brief?d=… — decode from URL</span>
+          <span class="chip">/b/[id] — server-rendered share</span>
+        </div>
+        <div class="d" style="margin-top:1.8mm">Browser-side: draft autosave · clipboard · jsPDF report export · lz-string URL codec · responsive Tailwind v4 UI</div>
+      </div>
+    </div>
+
+    <div class="arrows c3"><span></span><span></span><span></span></div>
+
+    <div class="tier c3">
+      <div class="node api">
+        <div class="k">Route handler · Zod</div>
+        <div class="t">POST /api/analyze</div>
+        <div class="d">60 req / min · 64 KB cap<br />input (+ answers) → <strong>analysis + questions</strong><br />re-analyses on a domain pick</div>
+      </div>
+      <div class="node api">
+        <div class="k">Route handler · Zod</div>
+        <div class="t">POST /api/brief</div>
+        <div class="d">30 req / min · 64 KB cap<br />input + answers → <strong>{ encoded }</strong><br />brief validated against the schema</div>
+      </div>
+      <div class="node api">
+        <div class="k">Route handler · Zod</div>
+        <div class="t">POST /api/links</div>
+        <div class="d">12 req / min · 200 KB cap<br />encoded brief → <strong>{ id, path, expiresAt }</strong><br />decoded and schema-checked before storage</div>
+      </div>
+    </div>
+
+    <div class="arrows c2"><span></span><span></span></div>
+
+    <div class="tier c2">
+      <div class="node engine">
+        <div class="k">ClarificationEngine contract · default implementation</div>
+        <div class="t">Rule-based engine v2 · 2.0.0</div>
+        <div class="d">Deterministic TypeScript — pure computation, no network calls, no AI model connected. The AI stub in the same registry returns <strong>503 engine_unavailable</strong> instead of fabricating output.</div>
+        <div class="flow">
+          <span>analyzer.ts</span><span>→</span><span>domains (11)</span><span>→</span><span>questions.ts</span><span>→</span><span>brief-builder.ts</span>
+        </div>
+      </div>
+      <div class="node">
+        <div class="k">Share-link module</div>
+        <div class="t">lib/brief-links.ts</div>
+        <div class="d">id = 9 random bytes → 12-char base64url (72 bits)<br />pattern check before any query<br />expiry = now + 180 days</div>
+      </div>
+    </div>
+
+    <div class="arrows c2"><span></span><span></span></div>
+
+    <div class="tier c2">
+      <div class="node store">
+        <div class="k">URL payload</div>
+        <div class="t">lib/brief-codec.ts</div>
+        <div class="d">lz-string compressed brief JSON, validated with briefSchema on read. Unknown or corrupted payload → “incomplete” state, never a crash.</div>
+      </div>
+      <div class="node store">
+        <div class="k">Neon Postgres · Drizzle ORM</div>
+        <div class="t">public.brief_links</div>
+        <div class="d">id · payload · domain_id · title · created_at · expires_at<br /><span class="mono">/b/[id]</span> → getBriefLink(id) → found · expired · missing · unavailable</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diag-note"><span class="dot"></span>Every API route re-validates input <em>and</em> output, returns Cache-Control: no-store, caps body size and rate-limits per client.</div>
+
+  <div class="grid-3" style="margin-top:5mm">
+    <div class="card"><h3>Engine stays on the server</h3><p>The client only calls the three APIs. One validated entry point, consistent behaviour, no rule logic shipped to the browser.</p></div>
+    <div class="card"><h3>Brief travels in its own URL</h3><p>Compressed and schema-checked. Briefs remain shareable and deep-linkable with no storage at all.</p></div>
+    <div class="card"><h3>Storage is optional</h3><p>Without DATABASE_URL the product works end to end; share links return a clear “not available” message.</p></div>
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>07 / 15</span></div>
+</section>
+
+<!-- ======================================================= 08 ENGINE -->
+<section class="page" data-page="engine">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">07 · Implementation — the engine</div>
+  </div>
+
+  <div class="eyebrow">Implementation details</div>
+  <h2 class="title" style="margin-bottom:4.4mm">From one paragraph to a traceable brief — deterministically.</h2>
+
+  <div class="grid-2" style="gap:7mm; align-items:start">
+    <div>
+      <h3 style="font-size:11.4pt; margin-bottom:2.6mm">The pipeline <span class="small" style="font-weight:400">· lib/engine/</span></h3>
+      <div class="col-list">
+        <div class="item"><span class="marker">01</span><span><b>Normalise and score.</b> Word count and specificity (vague / partial / detailed) from the raw request.</span></div>
+        <div class="item"><span class="marker">02</span><span><b>detectDomain()</b> — weighted, word-bounded signals → domain, confidence, matched evidence, ambiguity flag.</span></div>
+        <div class="item"><span class="marker">03</span><span><b>extractEntities(), detectFeatures(), parseConstraints(), detectPlatform(), detectAudiences()</b> — domain items (e.g. lights, fans), capabilities, timeline / budget / tech / compliance / hardware / safety constraints, platform, user groups.</span></div>
+        <div class="item"><span class="marker">04</span><span><b>findings[]</b> — one status per requirement dimension: found, partial or missing, with a short explanation.</span></div>
+        <div class="item"><span class="marker">05</span><span><b>buildQuestions(analysis, answers)</b> — the domain bank filtered by <span class="mono">when(ctx)</span>, ranked by priority, ordered like a conversation; 7 base questions + up to 2 follow-ups; the discovery question sits outside both budgets.</span></div>
+        <div class="item"><span class="marker">06</span><span><b>buildBrief({ analysis, questions, answers })</b> — answers validated against each question’s options, domain answer maps turned into requirements, assumptions and open questions for gaps, completeness scored per dimension with sources.</span></div>
+      </div>
+
+      <h3 style="font-size:11.4pt; margin:5.4mm 0 2mm">Guard rails</h3>
+      <div class="chips">
+        <span class="chip">request 20–2,000 chars</span>
+        <span class="chip">custom answer ≤ 280 chars</span>
+        <span class="chip">7 base questions</span>
+        <span class="chip">+ 2 follow-ups</span>
+        <span class="chip">≤ 10 open questions</span>
+        <span class="chip">encoded brief ≤ 120,000 chars</span>
+      </div>
+      <p class="small" style="margin-top:2.6mm; line-height:1.45">A tampered or unknown answer value is ignored rather than mapped into a requirement. Validation builds are rejected and fall back to a clear open question.</p>
+    </div>
+
+    <div>
+      <h3 style="font-size:11.4pt; margin-bottom:2.6mm">Domains and question banks</h3>
+      <table>
+        <thead><tr><th>Domain</th><th>Typical requests</th><th style="text-align:right">Qs</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Home automation</strong></td><td>smart home, appliance control, water tank monitoring</td><td style="text-align:right">11</td></tr>
+          <tr><td><strong>Healthcare</strong></td><td>clinics, hospitals, patient records, appointments</td><td style="text-align:right">9</td></tr>
+          <tr><td><strong>E-commerce</strong></td><td>online stores, carts, payments, fulfilment</td><td style="text-align:right">9</td></tr>
+          <tr><td><strong>Education</strong></td><td>schools, courses, assignments, attendance</td><td style="text-align:right">9</td></tr>
+          <tr><td><strong>Agriculture</strong></td><td>soil sensors, irrigation, farm dashboards</td><td style="text-align:right">10</td></tr>
+          <tr><td><strong>Finance</strong></td><td>expenses, budgets, savings goals, reports</td><td style="text-align:right">8</td></tr>
+          <tr><td><strong>Food delivery</strong></td><td>restaurants, menus, orders, riders, tracking</td><td style="text-align:right">8</td></tr>
+          <tr><td><strong>Recruitment</strong></td><td>job postings, applications, interviews</td><td style="text-align:right">8</td></tr>
+          <tr><td><strong>Social</strong></td><td>profiles, posts, follows, messaging</td><td style="text-align:right">8</td></tr>
+          <tr><td><strong>Software</strong></td><td>issue tracking, code review, CI/CD, releases</td><td style="text-align:right">7</td></tr>
+          <tr><td><strong>General</strong></td><td>anything that does not clearly match a scored domain</td><td style="text-align:right">7</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:2mm">Each domain defines signals, features, baseline non-functional requirements, metrics, constraints, audience, its question bank, answer maps and text builders for the problem statement, outcome and title.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:5.4mm">
+    <h3 style="font-size:11.4pt; margin-bottom:2.4mm">Built to be upgraded with a model later</h3>
+    <pre style="font-size:7.6pt"><span class="c">// lib/engine/contract.ts — the only interface the app depends on</span>
+interface ClarificationEngine {
+  id: string; label: string;
+  analyze(input: string, answers?: Answers): Promise&lt;ClarificationPlan&gt;;
+  generateBrief(request: { input: string; answers: Answers }): Promise&lt;ProjectBrief&gt;;
+}</pre>
+    <p style="font-size:8.8pt; line-height:1.5; margin-top:3mm">The rule engine is registered as the default; setting <span class="mono">REQCLARIFY_ENGINE=ai</span> selects the stub, which returns “engine unavailable” rather than faking results. Adding a model means implementing these two methods and validating its output with the existing schemas — no UI, route or export code changes. The product never claims AI it does not have.</p>
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>08 / 15</span></div>
+</section>
+
+<!-- ======================================================= 09 APIS, DATA, SECURITY -->
+<section class="page" data-page="apis-data-security">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">08 · APIs, data &amp; security</div>
+  </div>
+
+  <div class="eyebrow">API details</div>
+  <h2 class="title" style="margin-bottom:3.8mm">Three endpoints, one error contract.</h2>
+
+  <table>
+    <thead><tr><th style="width:34mm">Endpoint</th><th style="width:20mm">Limit</th><th>Request → response</th></tr></thead>
+    <tbody>
+      <tr><td><strong>POST /api/analyze</strong></td><td>60 / min<br />64 KB</td><td><span class="mono">{ input, answers? }</span> → <span class="mono">200 { analysis, questions }</span> — a domain pick or new answer refreshes the questions</td></tr>
+      <tr><td><strong>POST /api/brief</strong></td><td>30 / min<br />64 KB</td><td><span class="mono">{ input, answers }</span> → <span class="mono">200 { encoded }</span> — brief validated against the schema, compressed for the URL</td></tr>
+      <tr><td><strong>POST /api/links</strong></td><td>12 / min<br />200 KB</td><td><span class="mono">{ encoded }</span> → <span class="mono">201 { id, path: "/b/&lt;id&gt;", expiresAt }</span> — payload decoded and schema-checked before storage</td></tr>
+    </tbody>
+  </table>
+
+  <div class="chips" style="margin-top:3.4mm">
+    <span class="chip tint">400 validation_error / invalid_brief</span>
+    <span class="chip tint">413 payload_too_large</span>
+    <span class="chip tint">429 rate_limited + Retry-After</span>
+    <span class="chip tint">503 engine_unavailable / storage_unavailable</span>
+    <span class="chip tint">500 generic message, details logged server-side</span>
+    <span class="chip">Cache-Control: no-store on every API response</span>
+  </div>
+
+  <div class="grid-2" style="gap:6mm; margin-top:5.2mm; align-items:start">
+    <div>
+      <h3 style="font-size:11.4pt; margin-bottom:2.4mm">Database design</h3>
+      <pre style="font-size:7.2pt"><span class="c">-- Neon Postgres · opt-in share links only</span>
+CREATE TABLE public.brief_links (
+  id          text PRIMARY KEY,  <span class="c">-- 72-bit random id</span>
+  payload     text NOT NULL,     <span class="c">-- compressed brief</span>
+  domain_id   text NOT NULL,
+  title       text NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  expires_at  timestamptz NOT NULL <span class="c">-- + 180 days</span>
+);
+CREATE INDEX brief_links_expires_at_idx
+  ON public.brief_links (expires_at);</pre>
+      <ul class="ticks" style="margin-top:3mm">
+        <li>Ids are random, opaque and pattern-checked <em>before</em> any query; anything else resolves to “missing”.</li>
+        <li>Stored payloads are decoded and schema-validated on read — a corrupted row renders “incomplete”.</li>
+        <li>Expiry is enforced on read; expired rows return a dedicated expired state and can be pruned with one DELETE.</li>
+        <li>Any brief remains shareable without the database — the payload lives in its own URL.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:11.4pt; margin-bottom:2.4mm">Security &amp; reliability measures</h3>
+      <ul class="ticks">
+        <li><strong>Validation at every boundary</strong> — Zod schemas for requests, engine output, brief payload, URL codec and link responses.</li>
+        <li><strong>Answer allow-lists</strong> — answers are validated against the options of the question they answer; tampered values are ignored.</li>
+        <li><strong>Size and shape limits</strong> — body caps → 413; bounded answer counts; 280-character custom answers.</li>
+        <li><strong>Rate limiting</strong> — per-client, per-route fixed window in the server process → 429 + Retry-After.</li>
+        <li><strong>Transport and browser headers</strong> — nosniff, strict-origin-when-cross-origin, HSTS (2 years), X-Frame-Options SAMEORIGIN, Permissions-Policy camera=(), microphone=(), geolocation=().</li>
+        <li><strong>Secrets</strong> — only DATABASE_URL (and optional REQCLARIFY_ENGINE) are read, from Vercel environment variables; never in code, never echoed by the workflow.</li>
+        <li><strong>Parameterised data access</strong> — Drizzle queries only, no dynamic SQL, no eval, no user HTML.</li>
+        <li><strong>Graceful failure</strong> — dedicated states for engine/storage unavailable, invalid brief, rate limited, oversized body, expired / unknown / malformed links, PDF error, blocked clipboard.</li>
+        <li><strong>Crawler rules</strong> — robots.txt disallows /api/, /b/, /brief and /workspace so shared briefs are not indexed.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>09 / 15</span></div>
+</section>
+
+<!-- ======================================================= 10 VERIFICATION -->
+<section class="page" data-page="verification">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">09 · Testing &amp; verification</div>
+  </div>
+
+  <div class="eyebrow">Testing &amp; verification evidence</div>
+  <h2 class="title" style="margin-bottom:3.8mm">Verified by execution on 31 December 2026.</h2>
+
+  <table>
+    <thead><tr><th style="width:38mm">Check</th><th>How it was run</th><th style="width:52mm">Result</th></tr></thead>
+    <tbody>
+      <tr><td><strong>TypeScript</strong></td><td><span class="mono">npm run typecheck</span> — tsc --noEmit</td><td><strong>Pass</strong> — no diagnostics</td></tr>
+      <tr><td><strong>Unit &amp; integration</strong></td><td><span class="mono">npm test</span> — 10 Vitest suites, local database</td><td><strong>129 / 129 passed</strong>, 0 skipped (≈ 1.6 s)</td></tr>
+      <tr><td><strong>Production build</strong></td><td><span class="mono">npm run build</span> — Next.js 16.5.3 · Turbopack</td><td><strong>Pass</strong></td></tr>
+      <tr><td><strong>End-to-end</strong></td><td><span class="mono">npm run test:e2e</span> — 11 Playwright tests on next start</td><td><strong>11 / 11 passed</strong> (≈ 24.7 s)</td></tr>
+      <tr><td><strong>GitHub Actions CI</strong></td><td><span class="mono">main</span> · commit 6268277 · run 52923163076</td><td><strong>Success</strong> — 126 passed / 3 skipped unit · 7 passed / 4 skipped E2E</td></tr>
+      <tr class="accent"><td><strong>Live production</strong></td><td><span class="mono">npm run verify:production</span> — 28 checks, 27 s</td><td><strong>28 / 28 passed</strong> — 0 failed</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2" style="gap:6mm; margin-top:4.8mm; align-items:start">
+    <div>
+      <h3 style="font-size:11.4pt; margin-bottom:2.4mm">What the 28 live checks covered</h3>
+      <ul class="ticks">
+        <li><strong>Flow</strong> — landing loads; too-short request shows “At least 20 characters…”; home-automation request classified with evidence “lights, fans”; 8 questions incl. the tank-sensing follow-up; brief “Smart Home Automation System” carries the original request and functional requirements.</li>
+        <li><strong>Outputs</strong> — Markdown, valid JSON (domain.id = home-automation) and an 80,084-byte PDF (%PDF); share link <span class="mono">/b/3ThIjVr-q7yf</span> created; Copy link matches the clipboard; expiry “Jun 29, 2027” shown; reopened link shows the identical brief; unknown link → “incomplete”; expired link → “expired”.</li>
+        <li><strong>Context &amp; devices</strong> — pharmacy request → “Which of these is closest…?” (Healthcare · E-commerce · Something else) → pick E-commerce → questions re-analysed; no horizontal overflow at 390, 768 and 1440 px; no failed network requests; no JavaScript console errors.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:11.4pt; margin-bottom:2.4mm">Suites and what they assert</h3>
+      <table>
+        <tbody>
+          <tr><td><strong>regression-scenarios</strong></td><td style="text-align:right">57</td><td>10 mandated scenarios, answer mapping, follow-ups, cross-domain bans</td></tr>
+          <tr><td><strong>engine-domains</strong></td><td style="text-align:right">15</td><td>Per-domain detection, requirements, metrics, question relevance</td></tr>
+          <tr><td><strong>api-hardening</strong></td><td style="text-align:right">12</td><td>Rate windows, 429 + Retry-After, 413 cap, 400 shapes</td></tr>
+          <tr><td><strong>domain-discovery</strong></td><td style="text-align:right">10</td><td>Ambiguity, discovery question, re-analysis, “Something else”, skipped</td></tr>
+          <tr><td><strong>home-automation-regression</strong></td><td style="text-align:right">9</td><td>The original v1 brief keeps working without unrelated content</td></tr>
+          <tr><td><strong>brief-links</strong></td><td style="text-align:right">8</td><td>Id format, round trip, create / lookup, expiry, corrupted payload</td></tr>
+          <tr><td><strong>pdf</strong></td><td style="text-align:right">8</td><td>Sections, pagination, overflow, encoding</td></tr>
+          <tr><td><strong>brief</strong> · <strong>fuzz</strong> · <strong>download</strong></td><td style="text-align:right">10</td><td>Traceability, tamper resistance, emoji/CJK/2,000-char inputs, filenames</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:4.6mm">
+    <strong>CI note, stated plainly.</strong> The GitHub Actions pipeline is green on <span class="mono">main</span>. Its database-dependent specs — 3 unit tests and the 4 share-link E2E tests — are reported as skipped until a <span class="mono">DATABASE_URL</span> repository secret is added (Settings → Secrets and variables → Actions). They pass locally (129/129 and 11/11), the deployed site has Neon connected, and the workflow already reads the secret: adding it requires no code change. The workflow also publishes a job-summary line stating whether the secret is set.
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>10 / 15</span></div>
+</section>
+
+<!-- ======================================================= 11 SCREENSHOTS (DESKTOP) -->
+<section class="page" data-page="screenshots-desktop">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">10 · Screenshots — brief &amp; share links</div>
+  </div>
+
+  <div class="eyebrow">Screenshots of the working application</div>
+  <h2 class="title" style="margin-bottom:3.6mm">The brief, its exports and a shared link — captured from production.</h2>
+
+  <figure class="shot">
+    <img src="../screenshots/05-brief-top.png" alt="Brief page on the live site" />
+    <figcaption><strong>Step 3 — Brief.</strong> Export actions (PDF, Markdown, JSON, copy), the share-link box with its expiry date, “On this page” navigation, and the brief header showing domain, engine version, questions answered and 82% completeness. Captured at 1440×900 on reqclarify.vercel.app.</figcaption>
+  </figure>
+
+  <div class="shot-row">
+    <figure class="shot">
+      <img src="../screenshots/07-share-link-ready.png" alt="Share link ready" />
+      <figcaption><strong>Share link ready.</strong> A 12-character, unguessable id; the link is copied with one click; “The link stays active until Jun 29, 2027.”</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../screenshots/06-brief-requirements.png" alt="Requirement list with traceability" />
+      <figcaption><strong>Traceable requirements.</strong> Every NFR carries an ID, a title, a description, a trace line and a source tag (From your input / answer / inferred / assumed).</figcaption>
+    </figure>
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>11 / 15</span></div>
+</section>
+
+<!-- ======================================================= 12 SCREENSHOTS (SHARE LINKS + LANDING) -->
+<section class="page" data-page="screenshots-share-landing">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">10 · Screenshots — shared links &amp; landing</div>
+  </div>
+
+  <div class="eyebrow">Screenshots of the working application</div>
+  <h2 class="title" style="margin-bottom:3.6mm">A shared link, an expired link and the front door.</h2>
+
+  <div class="shot-row" style="margin-top:0">
+    <figure class="shot">
+      <img src="../screenshots/08-shared-brief.png" alt="Shared brief reopened" />
+      <figcaption><strong>Reopened from the short link.</strong> <span class="mono">/b/3ThIjVr-q7yf</span> renders the identical brief with the permanent share URL and its expiry date.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../screenshots/10-link-expired.png" alt="Expired share link state" />
+      <figcaption><strong>Expired link.</strong> Past its 180-day lifetime a link shows a dedicated expired state with a way to start a new brief.</figcaption>
+    </figure>
+  </div>
+
+  <figure class="shot" style="margin-top:5mm">
+    <img src="../screenshots/01-landing-desktop.png" alt="ReqClarify landing page" />
+    <figcaption><strong>Landing page.</strong> The hero composer takes a project request — or one of six examples — and goes straight into the workspace. “No AI model connected” is stated up front; the strip below lists what every brief contains.</figcaption>
+  </figure>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>12 / 15</span></div>
+</section>
+
+<!-- ======================================================= 13 SCREENSHOTS (MOBILE + STATES) -->
+<section class="page" data-page="screenshots-mobile">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">10 · Screenshots — mobile &amp; edge states</div>
+  </div>
+
+  <div class="eyebrow">Screenshots of the working application</div>
+  <h2 class="title" style="margin-bottom:3.6mm">The same workflow on a phone — and links that fail gracefully.</h2>
+
+  <div class="phones" style="margin-top:1mm">
+    <figure class="shot">
+      <img src="../screenshots/13-mobile-landing.png" alt="Mobile landing page" />
+      <figcaption>Landing · 390×844</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../screenshots/14-mobile-clarify.png" alt="Mobile clarify step" />
+      <figcaption>Clarify · 390×844</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../screenshots/15-mobile-brief.png" alt="Mobile brief page" />
+      <figcaption>Brief · 390×844</figcaption>
+    </figure>
+  </div>
+
+  <div class="shot-row" style="margin-top:4.6mm">
+    <figure class="shot">
+      <img src="../screenshots/02-describe-step.png" alt="Describe step with validation-ready input" />
+      <figcaption><strong>Describe step.</strong> A single large input with a 2,000-character counter and guidance on what is worth including.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="../screenshots/09-link-unknown.png" alt="Unknown share link state" />
+      <figcaption><strong>Unknown link.</strong> An invented or malformed <span class="mono">/b/…</span> id shows a clear “incomplete” state with a way back — never a crash.</figcaption>
+    </figure>
+  </div>
+
+  <p class="small" style="margin-top:3.4mm; line-height:1.45">Mobile: the analysis panel and question card stack cleanly, primary actions stay tappable, and the automated walkthrough confirms zero horizontal overflow at 390 px (plus 375×720 and 360 px in the Playwright suite, and 768 px for tablets).</p>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>13 / 15</span></div>
+</section>
+
+<!-- ======================================================= 13 LIMITATIONS & ROADMAP -->
+<section class="page" data-page="limitations-roadmap">
+  <div class="topbar">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 32 32"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span><span>ReqClarify</span></div>
+    <div class="doc">11 · Limitations &amp; roadmap</div>
+  </div>
+
+  <div class="eyebrow">Honest boundaries</div>
+  <h2 class="title" style="margin-bottom:4.6mm">What ReqClarify does not do yet — and where it goes next.</h2>
+
+  <div class="grid-2" style="gap:7mm; align-items:start">
+    <div>
+      <h3 style="font-size:11.6pt; margin-bottom:2.8mm">Known limitations</h3>
+      <ul class="ticks" style="gap:2.2mm">
+        <li><strong>Rule-based matching only.</strong> Domain detection uses weighted keyword signals with a discovery question for ambiguous or loose matches. A request that names no domain keyword falls back to the general bank, which asks broader questions instead of guessing.</li>
+        <li><strong>No accounts or saved history.</strong> Briefs are not listed anywhere. Share links are opt-in, store only the brief, are unguessable but not access-controlled, and expire after 180 days. Expired rows stay until pruned.</li>
+        <li><strong>Discovery is a fixed-choice pick.</strong> “Something else” falls back to the general domain instead of free-form intent detection.</li>
+        <li><strong>Rate limits are per instance.</strong> Counters live in process memory: they protect an instance from bursts and loops, but are not a global quota across serverless instances.</li>
+        <li><strong>PDF styling is fixed.</strong> Built-in PDF fonts (no custom web fonts) so the report renders identically everywhere.</li>
+        <li><strong>English only.</strong> Patterns, labels and generated text are English.</li>
+        <li><strong>Ten scored domains</strong> cover common requests, not every industry.</li>
+        <li><strong>Draft storage is per browser</strong> and cleared when the brief is generated.</li>
+        <li><strong>No Content-Security-Policy header yet</strong> — the other baseline headers are in place; a nonce-based CSP should be rolled out in report-only mode first.</li>
+        <li><strong>CI database secret pending.</strong> The DATABASE_URL GitHub secret is not configured, so database-backed specs are reported as skipped there (they pass locally; production has the database connected).</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:11.6pt; margin-bottom:2.8mm">Future roadmap</h3>
+      <div class="col-list" style="gap:2.6mm">
+        <div class="item"><span class="marker">1</span><span><b>Model-backed engine, opt-in.</b> Implement the existing ClarificationEngine contract to handle requests no domain matches, keeping the rule engine as default and source tagging unchanged — and stating which engine produced a brief.</span></div>
+        <div class="item"><span class="marker">2</span><span><b>More domains</b> driven by real requests: logistics, real estate, HR, events, nonprofit case management.</span></div>
+        <div class="item"><span class="marker">3</span><span><b>Accounts and saved briefs</b> on top of the existing brief_links table, so teams can revisit, compare and manage briefs while guests keep one-off links.</span></div>
+        <div class="item"><span class="marker">4</span><span><b>Brief editing and re-clarification.</b> Edit a requirement and ask a targeted follow-up for just that section.</span></div>
+        <div class="item"><span class="marker">5</span><span><b>Collaboration.</b> Comment on requirements, assign owners, export to Jira / Linear / GitHub issues.</span></div>
+        <div class="item"><span class="marker">6</span><span><b>More delivery options.</b> Slack / Teams sharing, DOCX export, custom PDF branding for agencies.</span></div>
+        <div class="item"><span class="marker">7</span><span><b>Accessibility and i18n.</b> Localisation for non-English requests and automated axe checks in CI.</span></div>
+        <div class="item"><span class="marker">8</span><span><b>Operational hardening.</b> Shared rate-limit store, nonce-based CSP, scheduled pruning of expired links, uptime checks.</span></div>
+      </div>
+
+      <div class="callout" style="margin-top:5mm">
+        <strong>What is already in place for this roadmap:</strong> a single engine contract and registry, typed schemas for every payload, the brief_links table, a CI pipeline, and a reproducible production walkthrough that re-checks the site and regenerates this report’s screenshots.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer"><span>ReqClarify — Product Report · BuildWithBold Round 2</span><span>14 / 15</span></div>
+</section>
+
+<!-- ======================================================= 15 CLOSING -->
+<section class="page dark" data-page="closing" style="display:flex; flex-direction:column; padding:18mm 18mm 14mm;">
+  <div class="grid-bg" style="position:absolute; inset:0; background-image: linear-gradient(rgba(255,255,255,0.04) 0.25mm, transparent 0.25mm), linear-gradient(90deg, rgba(255,255,255,0.04) 0.25mm, transparent 0.25mm); background-size: 9mm 9mm;"></div>
+  <div style="position:relative; display:flex; flex-direction:column; height:100%">
+    <div class="brand" style="display:flex; align-items:center; gap:3mm">
+      <span style="width:9mm; height:9mm; border-radius:2.4mm; background:#fff; display:grid; place-items:center"><svg viewBox="0 0 32 32" style="width:6.2mm; height:6.2mm"><g fill="none" stroke="#0b1f3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m3 15 2 2 4-4"/></g></svg></span>
+      <span style="font-family:'Sora',sans-serif; font-weight:600; font-size:13pt; color:#fff">ReqClarify</span>
+    </div>
+
+    <div style="margin-top:34mm">
+      <div class="eyebrow" style="color:#8fb0ff">Round 2 final submission</div>
+      <div class="closing-title">Turn a vague request<br />into a brief your team<br />can build.</div>
+      <p class="closing-sub">Transparent, context-aware and traceable requirement clarification — live, tested, documented and verified on 31 December 2026.</p>
+    </div>
+
+    <div class="link-grid">
+      <div class="link-card">
+        <div class="k">Live product</div>
+        <div class="v">reqclarify.vercel.app</div>
+        <div class="d">Vercel · project “reqclarify” · production deployment of commit 6268277</div>
+      </div>
+      <div class="link-card">
+        <div class="k">GitHub repository</div>
+        <div class="v">github.com/abdullasheik023-jpg/ReqClarify</div>
+        <div class="d">Source, tests, CI workflow, documentation package and this report</div>
+      </div>
+      <div class="link-card">
+        <div class="k">Evidence in the repository</div>
+        <div class="v">docs/VERIFICATION.md</div>
+        <div class="d">docs/verification/production-report.json · docs/PROJECT-DOCUMENTATION.md · docs/SUBMISSION.md · 16 screenshots</div>
+      </div>
+      <div class="link-card">
+        <div class="k">Reproduce it</div>
+        <div class="v">npm test · npm run test:e2e · npm run verify:production</div>
+        <div class="d">129 Vitest tests · 11 Playwright tests · 28 live production checks · report rebuilt with npm run build:report-pdf</div>
+      </div>
+    </div>
+
+    <div class="closing-foot">
+      <span>BuildWithBold Hackathon · Round 2 · 31 December 2026</span>
+      <span>Product Report · 15 / 15</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
