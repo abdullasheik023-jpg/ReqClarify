@@ -65,6 +65,8 @@ export function QuestionCard({
   const [text, setText] = useState(initialText);
 
   const dimension = DIMENSION_BY_ID[question.dimension];
+  const dimensionLabelText = dimension?.label ?? question.dimension;
+  const dimensionDescription = dimension?.description ?? "This answer feeds directly into the project brief.";
   const isSingle = question.kind === "single";
   const otherLabel = question.otherLabel ?? "Something else";
   const textLimit = question.maxLength ?? LIMITS.questionTextMax;
@@ -156,7 +158,7 @@ export function QuestionCard({
             variant="secondary"
             className="h-5 rounded-sm px-2 text-[11px] font-semibold tracking-wide uppercase"
           >
-            {dimension.label}
+            {dimensionLabelText}
           </Badge>
         </div>
         <Progress
@@ -331,7 +333,7 @@ export function QuestionCard({
         <div className="flex gap-2.5 rounded-lg bg-surface px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
           <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
           <p>
-            <span className="font-medium text-navy">Why we ask:</span> {dimension.description}
+            <span className="font-medium text-navy">Why we ask:</span> {dimensionDescription}
           </p>
         </div>
 

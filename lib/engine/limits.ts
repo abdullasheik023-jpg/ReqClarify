@@ -3,8 +3,8 @@ export const LIMITS = {
   inputMax: 2000,
   otherMax: 280,
   questionTextMax: 600,
-  maxQuestions: 6,
-  maxOpenQuestions: 8,
+  maxQuestions: 7,
+  maxOpenQuestions: 10,
   maxEncodedBrief: 120_000,
 } as const;
 

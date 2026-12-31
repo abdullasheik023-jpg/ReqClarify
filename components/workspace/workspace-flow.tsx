@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { RotateCcwIcon } from "lucide-react";
+import { PencilIcon, RotateCcwIcon } from "lucide-react";
 import { Stepper } from "@/components/stepper";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -193,6 +193,14 @@ export function WorkspaceFlow() {
     goToQuestion(index - 1);
   }
 
+  function editRequest() {
+    setError(null);
+    setAnalysing(false);
+    setGenerating(false);
+    setPhase("describe");
+    scrollToTop();
+  }
+
   function startOver() {
     clearDraft();
     setInput("");
@@ -222,19 +230,34 @@ export function WorkspaceFlow() {
       <div className="flex flex-col gap-6 sm:gap-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Stepper current={showClarify ? 2 : 1} />
-          {showClarify || input.length > 0 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={startOver}
-              disabled={analysing || generating}
-              className="w-fit text-muted-foreground"
-            >
-              <RotateCcwIcon data-icon="inline-start" />
-              Start over
-            </Button>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-1">
+            {showClarify ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={editRequest}
+                disabled={analysing || generating}
+                className="w-fit text-muted-foreground"
+              >
+                <PencilIcon data-icon="inline-start" />
+                Edit request
+              </Button>
+            ) : null}
+            {showClarify || input.length > 0 ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={startOver}
+                disabled={analysing || generating}
+                className="w-fit text-muted-foreground"
+              >
+                <RotateCcwIcon data-icon="inline-start" />
+                Start over
+              </Button>
+            ) : null}
+          </div>
         </div>
 
         {showClarify && plan && question ? (

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 const SOURCE_STYLES: Record<Attribution, string> = {
   input: "border-navy bg-navy text-primary-foreground",
   answer: "border-brand/25 bg-brand-tint text-brand-strong",
+  inferred: "border-brand/40 bg-background text-brand-strong",
   assumed: "border-dashed border-input bg-transparent text-muted-foreground",
   unspecified: "border-dashed border-input bg-transparent text-muted-foreground",
 };

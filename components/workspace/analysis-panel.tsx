@@ -46,6 +46,18 @@ export function AnalysisPanel({
           </Badge>
         </div>
 
+        <div className="rounded-lg border border-line bg-surface/70 px-3 py-2.5">
+          <p className="text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+            Project domain
+          </p>
+          <p className="mt-0.5 text-sm font-semibold text-navy">{analysis.domain.label}</p>
+          {analysis.context.appliances && analysis.context.appliances.length > 0 ? (
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              Detected: {analysis.context.appliances.join(", ")}
+            </p>
+          ) : null}
+        </div>
+
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground tabular-nums">
             <span>
@@ -89,7 +101,7 @@ export function AnalysisPanel({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-navy">{definition.label}</span>
+                    <span className="text-sm font-semibold text-navy">{definition?.label ?? finding.id}</span>
                     <span
                       className={cn(
                         "shrink-0 text-[11px] font-medium tracking-wide uppercase",
@@ -107,8 +119,8 @@ export function AnalysisPanel({
         </ul>
 
         <p className="border-t border-line pt-3 text-xs leading-relaxed text-muted-foreground">
-          Computed by the rule-based engine from the text you entered. Your answers are added to the
-          brief, not to this list.
+          Computed by the rule-based engine from the text you entered and the detected project domain.
+          No AI model is used. Your answers are added to the brief, not to this list.
         </p>
       </div>
     </aside>

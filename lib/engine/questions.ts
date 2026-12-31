@@ -1,180 +1,80 @@
-import {
-  ACCOUNT_OPTIONS,
-  AUDIENCE_OPTIONS,
-  INTEGRATION_OPTIONS,
-  INTEGRATION_REQUIREMENTS,
-  OUTCOMES_OPTIONS,
-  PLATFORM_OPTIONS,
-  QUALITY_OPTIONS,
-  SCOPE_OPTIONS,
-  featureQuestionOptions,
-} from "./catalog";
-import { DIMENSION_BY_ID } from "./dimensions";
+import { domainForAnalysis } from "./analyzer";
+import { OUTCOME_OPTIONS } from "./domains/general";
+import type { DomainQuestion, QuestionContext } from "./domains/types";
 import { LIMITS } from "./limits";
-import type { Analysis, DimensionFinding, Question } from "./schemas";
+import type { Analysis, DimensionFinding, DimensionId, Question, QuestionOption } from "./schemas";
 
-function questionFor(finding: DimensionFinding, analysis: Analysis): Question {
-  switch (finding.id) {
-    case "platform":
-      return {
-        id: "q-platform",
-        dimension: "platform",
-        kind: "single",
-        prompt: "What kind of product are we scoping?",
-        help: "This sets the baseline for requirements and the quality bar.",
-        
-        options: PLATFORM_OPTIONS,
-        allowOther: true,
-        otherLabel: "Something else",
-      };
+const FALLBACK_OUTCOMES: DomainQuestion = {
+  id: "q-outcomes",
+  field: "outcomes",
+  dimension: "outcomes",
+  order: 70,
+  priority: 66,
+  kind: "single",
+  prompt: "How will you know the first release worked?",
+  help: "Choose the outcome that matters most. Use 'Something else' to give a concrete target.",
+  options: OUTCOME_OPTIONS as QuestionOption[],
+  allowOther: true,
+  otherLabel: "A different outcome or target",
+  when: (ctx) => ctx.finding("outcomes").status !== "found",
+};
 
-    case "audience":
-      return {
-        id: "q-audience",
-        dimension: "audience",
-        kind: "single",
-        prompt:
-          finding.status === "partial"
-            ? "Your input mentions users in general terms. Who are they, specifically?"
-            : "Who is the main group of people this is for?",
-        help: "Pick the closest group. Choose 'Something else' to describe them in your own words.",
-        
-        options: AUDIENCE_OPTIONS,
-        allowOther: true,
-        otherLabel: "A different group",
-      };
-
-    case "problem":
-      return {
-        id: "q-problem",
-        dimension: "problem",
-        kind: "text",
-        prompt: "What is the pain today, and what happens if nothing changes?",
-        help: "One or two sentences about how people cope now and where it breaks down.",
-        
-        placeholder:
-          "e.g. Clients call to book appointments, the phone goes unanswered during treatments, and double-bookings happen most weeks.",
-        maxLength: LIMITS.questionTextMax,
-      };
-
-    case "features": {
-      const detected = analysis.features.map((feature) => feature.name.toLowerCase());
-      let prompt = "Which capabilities belong in the first version?";
-      if (detected.length === 1) {
-        prompt = `You mentioned ${detected[0]}. Which other capabilities belong in the first version?`;
-      } else if (detected.length > 1) {
-        prompt = "Which additional capabilities belong in the first version?";
-      }
-      return {
-        id: "q-features",
-        dimension: "features",
-        kind: "multi",
-        prompt,
-        help: "Select all that apply. Leave blank if you are not sure yet.",
-        
-        options: featureQuestionOptions(analysis.features.map((feature) => feature.id)),
-        allowOther: true,
-        otherLabel: "Another capability",
-      };
-    }
-
-    case "accounts":
-      return {
-        id: "q-accounts",
-        dimension: "accounts",
-        kind: "single",
-        prompt: "Who needs to sign in?",
-        help: "'No accounts needed' is a valid answer — it keeps the first release smaller.",
-        
-        options: ACCOUNT_OPTIONS,
-        allowOther: true,
-        otherLabel: "Someone else — describe",
-      };
-
-    case "integrations": {
-      const covered = new Set(analysis.features.map((feature) => feature.id));
-      const options = INTEGRATION_OPTIONS.filter((option) => {
-        const requirement = INTEGRATION_REQUIREMENTS[option.value];
-        return !(requirement?.featureId && covered.has(requirement.featureId));
-      });
-      return {
-        id: "q-integrations",
-        dimension: "integrations",
-        kind: "multi",
-        prompt: "Does the first version need to connect to anything?",
-        help: "Select all that apply, or choose 'None — standalone'.",
-        
-        options,
-        allowOther: true,
-        otherLabel: "Something else",
-      };
-    }
-
-    case "quality":
-      return {
-        id: "q-quality",
-        dimension: "quality",
-        kind: "multi",
-        prompt: "Which quality attributes matter most for launch?",
-        help: "Select any that apply. Leave blank to accept the baseline standards.",
-        
-        options: QUALITY_OPTIONS,
-      };
-
-    case "outcomes":
-      return {
-        id: "q-outcomes",
-        dimension: "outcomes",
-        kind: "single",
-        prompt: "How will you know the first release worked?",
-        help: "Choose the outcome that matters most. Use 'Something else' to give a concrete target.",
-        
-        options: OUTCOMES_OPTIONS,
-        allowOther: true,
-        otherLabel: "A different outcome or target",
-      };
-
-    case "constraints":
-      return {
-        id: "q-constraints",
-        dimension: "constraints",
-        kind: "text",
-        prompt: "What constraints should the brief respect?",
-        help: "Deadline, budget, team size, existing technology, or compliance. One line is enough.",
-        
-        placeholder: "e.g. Launch before April, budget around $8k, must run on our existing WordPress site",
-        maxLength: LIMITS.otherMax + 20,
-      };
-
-    case "scope":
-      return {
-        id: "q-scope",
-        dimension: "scope",
-        kind: "single",
-        prompt: "How much should the first release cover?",
-        help: "This sets the priority of every requirement in the brief.",
-        
-        options: SCOPE_OPTIONS,
-      };
-  }
+function toQuestion(definition: DomainQuestion, ctx: QuestionContext): Question {
+  const base: Question = {
+    id: definition.id,
+    dimension: definition.dimension,
+    kind: definition.kind,
+    prompt: definition.prompt,
+    help: definition.help,
+    options: definition.options,
+    placeholder: definition.placeholder,
+    allowOther: definition.allowOther,
+    otherLabel: definition.otherLabel,
+    maxLength: definition.maxLength,
+    field: definition.field,
+  };
+  const override = definition.build?.(ctx);
+  return override ? { ...base, ...override } : base;
 }
 
 /**
- * Picks the gaps that matter most, then orders them as a natural conversation.
- * Question generation is deterministic: the same input always yields the same questions.
+ * Picks the most relevant gaps for the detected project domain, then orders them
+ * as a natural conversation. Deterministic: the same input always yields the same questions.
  */
 export function buildQuestions(analysis: Analysis): Question[] {
-  const gaps = analysis.findings.filter((finding) => finding.status !== "found");
-  const ranked = [...gaps].sort(
-    (a, b) => DIMENSION_BY_ID[b.id].importance - DIMENSION_BY_ID[a.id].importance,
+  const domain = domainForAnalysis(analysis);
+  const findings = new Map<DimensionId, DimensionFinding>();
+  for (const item of analysis.findings) findings.set(item.id, item);
+
+  const ctx: QuestionContext = {
+    input: analysis.input,
+    analysis,
+    featureIds: new Set(analysis.features.map((feature) => feature.id)),
+    constraintKinds: new Set(analysis.constraints.map((item) => item.kind)),
+    entities: analysis.context,
+    finding: (id) =>
+      findings.get(id) ?? {
+        id,
+        status: "missing",
+        confidence: 0,
+        summary: "",
+        evidence: [],
+      },
+  };
+
+  const candidates = [...domain.questions, FALLBACK_OUTCOMES].filter((definition) =>
+    definition.when ? definition.when(ctx) : true,
   );
-  let selected = ranked.slice(0, LIMITS.maxQuestions);
 
-  if (selected.length === 0) {
-    const scope = analysis.findings.find((finding) => finding.id === "scope");
-    if (scope) selected = [scope];
-  }
+  const seen = new Set<string>();
+  const unique = candidates.filter((definition) => {
+    if (seen.has(definition.id)) return false;
+    seen.add(definition.id);
+    return true;
+  });
 
-  selected.sort((a, b) => DIMENSION_BY_ID[a.id].order - DIMENSION_BY_ID[b.id].order);
-  return selected.map((finding) => questionFor(finding, analysis));
+  const ranked = [...unique].sort((a, b) => b.priority - a.priority).slice(0, LIMITS.maxQuestions);
+  ranked.sort((a, b) => a.order - b.order || b.priority - a.priority || a.id.localeCompare(b.id));
+
+  return ranked.map((definition) => toQuestion(definition, ctx));
 }

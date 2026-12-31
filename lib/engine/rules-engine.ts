@@ -4,7 +4,11 @@ import type { BriefGenerationRequest, ClarificationEngine } from "./contract";
 import { buildQuestions } from "./questions";
 import type { ClarificationPlan, ProjectBrief } from "./schemas";
 
-export const RULE_ENGINE_INFO = { id: "rules", label: "Rule-based engine v1" } as const;
+export const RULE_ENGINE_INFO = {
+  id: "rules",
+  label: "Rule-based engine v2",
+  version: "2.0.0",
+} as const;
 
 export const ruleBasedEngine: ClarificationEngine = {
   id: RULE_ENGINE_INFO.id,

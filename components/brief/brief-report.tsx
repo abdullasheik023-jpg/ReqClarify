@@ -14,21 +14,22 @@ interface TocItem {
   label: string;
 }
 
-const BASE_TOC: TocItem[] = [
+const TOC: TocItem[] = [
   { id: "overview", marker: "01", label: "Project overview" },
   { id: "problem", marker: "02", label: "Problem statement" },
   { id: "users", marker: "03", label: "Target users" },
   { id: "functional", marker: "04", label: "Functional requirements" },
   { id: "non-functional", marker: "05", label: "Non-functional requirements" },
-  { id: "constraints", marker: "06", label: "Constraints" },
-  { id: "outcomes", marker: "07", label: "Expected outcomes" },
-  { id: "assumptions", marker: "A", label: "Assumptions & open questions" },
+  { id: "technology", marker: "06", label: "Technology & integrations" },
+  { id: "constraints", marker: "07", label: "Constraints" },
+  { id: "outcomes", marker: "08", label: "Expected outcomes" },
+  { id: "metrics", marker: "09", label: "Success metrics" },
+  { id: "assumptions", marker: "10", label: "Assumptions" },
+  { id: "open-questions", marker: "11", label: "Open questions" },
+  { id: "completeness", marker: "12", label: "Completeness summary" },
 ];
 
 export function BriefReport({ brief }: { brief: ProjectBrief }) {
-  const hasAppendix = brief.assumptions.length > 0 || brief.openQuestions.length > 0;
-  const toc = hasAppendix ? BASE_TOC : BASE_TOC.filter((item) => item.id !== "assumptions");
-
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
       <div className="flex flex-col gap-6">
@@ -41,7 +42,7 @@ export function BriefReport({ brief }: { brief: ProjectBrief }) {
               {brief.title}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Generated {formatDate(brief.generatedAt)} · {brief.engine.label} ·{" "}
+              Generated {formatDate(brief.generatedAt)} · {brief.engine.label} · {brief.domain.label} ·{" "}
               {brief.meta.questionsAnswered} of {brief.meta.questionsAsked} questions answered
             </p>
           </div>
@@ -53,7 +54,7 @@ export function BriefReport({ brief }: { brief: ProjectBrief }) {
             <nav aria-label="On this page">
               <p className="text-eyebrow text-muted-foreground">On this page</p>
               <ul className="mt-3 flex flex-col gap-1.5">
-                {toc.map((item) => (
+                {TOC.map((item) => (
                   <li key={item.id}>
                     <a
                       href={`#${item.id}`}
@@ -79,6 +80,10 @@ export function BriefReport({ brief }: { brief: ProjectBrief }) {
                 <li className="flex items-center gap-2">
                   <SourceTag source="answer" />
                   <span>given in your answers</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <SourceTag source="inferred" />
+                  <span>inferred from domain context</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <SourceTag source="assumed" />
