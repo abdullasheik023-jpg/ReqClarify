@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "verify:production": "node scripts/verify-production.mjs",
+    "build:report-pdf": "node scripts/build-report-pdf.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

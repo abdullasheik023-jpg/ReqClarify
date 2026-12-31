@@ -1,0 +1,201 @@
+{
+  "base": "https://reqclarify.vercel.app",
+  "startedAt": "2026-12-31T07:32:46.861Z",
+  "checks": [
+    {
+      "name": "Landing page loads",
+      "ok": true,
+      "detail": "ReqClarify — Turn vague project requests into clear briefs | Turn a vague request into a brief your team can build."
+    },
+    {
+      "name": "Landing page has no horizontal overflow at 1440px",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "Too-short request shows a validation message",
+      "ok": true,
+      "detail": "At least 20 characters. Rough is fine — missing details become the questions."
+    },
+    {
+      "name": "Home automation request is classified as Home automation",
+      "ok": true,
+      "detail": "ANALYSIS  What we found Partly specified  PROJECT DOMAIN  Home automation  Detected: lights, fans  2 of 10 dimensions fo"
+    },
+    {
+      "name": "Clarify step asks a home-automation question",
+      "ok": true,
+      "detail": "Who should be able to control the system?"
+    },
+    {
+      "name": "Describe → Clarify → Brief completes",
+      "ok": true,
+      "detail": "https://reqclarify.vercel.app/brief?d=N4IgbgpgTgzglgewHYgFwCYA0IAuccA2EaIAygLYCG"
+    },
+    {
+      "name": "Answer-driven follow-up question appears",
+      "ok": true,
+      "detail": "8 questions asked"
+    },
+    {
+      "name": "Brief page renders the generated brief",
+      "ok": true,
+      "detail": "Smart Home Automation System"
+    },
+    {
+      "name": "Brief carries the original request and requirements",
+      "ok": true,
+      "detail": "Smart Home Automation System"
+    },
+    {
+      "name": "Markdown export downloads",
+      "ok": true,
+      "detail": "smart-home-automation-system-brief.md"
+    },
+    {
+      "name": "JSON export downloads and is valid",
+      "ok": true,
+      "detail": "smart-home-automation-system-brief.json · domain=home-automation"
+    },
+    {
+      "name": "PDF report downloads as a real PDF",
+      "ok": true,
+      "detail": "ReqClarify_Smart_Home_Automation_Report.pdf · 80084 bytes"
+    },
+    {
+      "name": "Share link is created",
+      "ok": true,
+      "detail": "https://reqclarify.vercel.app/b/3ThIjVr-q7yf"
+    },
+    {
+      "name": "Copy link copies the share URL",
+      "ok": true,
+      "detail": "state=true clipboard matches=true"
+    },
+    {
+      "name": "Share link shows its expiry date",
+      "ok": true,
+      "detail": "The link stays active until Jun 29, 2027."
+    },
+    {
+      "name": "Shared link reopens the same brief",
+      "ok": true,
+      "detail": "Smart Home Automation System · field shows link=true"
+    },
+    {
+      "name": "Unknown share link shows the incomplete state",
+      "ok": true,
+      "detail": "https://reqclarify.vercel.app/b/aaaaaaaaaaaa"
+    },
+    {
+      "name": "Expired share link shows the expired state",
+      "ok": true,
+      "detail": "/b/expcheckp1hp"
+    },
+    {
+      "name": "Ambiguous request asks which domain fits",
+      "ok": true,
+      "detail": "Which of these is closest to what you want to build?"
+    },
+    {
+      "name": "Discovery question lists domain candidates",
+      "ok": true,
+      "detail": "Healthcare | E-commerce | Something else"
+    },
+    {
+      "name": "Picking a domain re-analyses the request for that domain",
+      "ok": true,
+      "detail": "Who will use the store platform?"
+    },
+    {
+      "name": "Mobile landing has no horizontal overflow (390px)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "Mobile clarify step has no horizontal overflow (390px)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "Mobile clarify → brief completes",
+      "ok": true,
+      "detail": "https://reqclarify.vercel.app/brief?d=N4IgbgpgTgzglgewHYgFwC"
+    },
+    {
+      "name": "Mobile brief has no horizontal overflow (390px)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "Tablet workspace has no horizontal overflow (768px)",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "No failed network requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No JavaScript errors in the browser console",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "shots": [
+    "/vercel/share/v0-project/docs/screenshots/01-landing-desktop.png",
+    "/vercel/share/v0-project/docs/screenshots/01b-landing-full.png",
+    "/vercel/share/v0-project/docs/screenshots/02-describe-step.png",
+    "/vercel/share/v0-project/docs/screenshots/03-clarify-question.png",
+    "/vercel/share/v0-project/docs/screenshots/04-followup-question.png",
+    "/vercel/share/v0-project/docs/screenshots/05-brief-top.png",
+    "/vercel/share/v0-project/docs/screenshots/06-brief-requirements.png",
+    "/vercel/share/v0-project/docs/screenshots/07-share-link-ready.png",
+    "/vercel/share/v0-project/docs/screenshots/08-shared-brief.png",
+    "/vercel/share/v0-project/docs/screenshots/09-link-unknown.png",
+    "/vercel/share/v0-project/docs/screenshots/10-link-expired.png",
+    "/vercel/share/v0-project/docs/screenshots/11-domain-discovery.png",
+    "/vercel/share/v0-project/docs/screenshots/12-domain-switched.png",
+    "/vercel/share/v0-project/docs/screenshots/13-mobile-landing.png",
+    "/vercel/share/v0-project/docs/screenshots/14-mobile-clarify.png",
+    "/vercel/share/v0-project/docs/screenshots/15-mobile-brief.png"
+  ],
+  "errors": [],
+  "details": {
+    "failedRequests": [],
+    "landingTitle": "ReqClarify — Turn vague project requests into clear briefs",
+    "briefTitle": "Smart Home Automation System",
+    "shareUrl": "https://reqclarify.vercel.app/b/3ThIjVr-q7yf",
+    "shareExpiryText": "The link stays active until Jun 29, 2027.",
+    "prompts": [
+      "Who should be able to control the system?",
+      "Which automation rules should the first release include?",
+      "What should the water tank monitoring do?",
+      "How should alerts reach you?",
+      "What hardware and connectivity should the system use?",
+      "Which safety and reliability needs matter most?",
+      "How should the tank level be sensed and acted on?",
+      "What constraints should the brief respect?"
+    ],
+    "mobilePrompts": [
+      "Who should be able to control the system?",
+      "Which automation rules should the first release include?",
+      "What should the water tank monitoring do?",
+      "How should alerts reach you?",
+      "What hardware and connectivity should the system use?",
+      "Which safety and reliability needs matter most?",
+      "How should the tank level be sensed and acted on?",
+      "What constraints should the brief respect?"
+    ],
+    "exports": {
+      "markdown": "smart-home-automation-system-brief.md",
+      "json": "smart-home-automation-system-brief.json",
+      "pdf": "ReqClarify_Smart_Home_Automation_Report.pdf (80084 bytes)"
+    },
+    "consoleErrors": []
+  },
+  "finishedAt": "2026-12-31T07:33:13.480Z",
+  "passed": 28,
+  "failed": 0
+}
