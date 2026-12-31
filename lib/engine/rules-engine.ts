@@ -1,0 +1,23 @@
+import { analyzeInput } from "./analyzer";
+import { buildBrief } from "./brief-builder";
+import type { BriefGenerationRequest, ClarificationEngine } from "./contract";
+import { buildQuestions } from "./questions";
+import type { ClarificationPlan, ProjectBrief } from "./schemas";
+
+export const RULE_ENGINE_INFO = { id: "rules", label: "Rule-based engine v1" } as const;
+
+export const ruleBasedEngine: ClarificationEngine = {
+  id: RULE_ENGINE_INFO.id,
+  label: RULE_ENGINE_INFO.label,
+
+  async analyze(input: string): Promise<ClarificationPlan> {
+    const analysis = analyzeInput(input);
+    return { analysis, questions: buildQuestions(analysis) };
+  },
+
+  async generateBrief({ input, answers }: BriefGenerationRequest): Promise<ProjectBrief> {
+    const analysis = analyzeInput(input);
+    const questions = buildQuestions(analysis);
+    return buildBrief({ analysis, questions, answers, engine: RULE_ENGINE_INFO });
+  },
+};
