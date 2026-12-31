@@ -4,8 +4,12 @@ import { encodeBrief } from "@/lib/brief-codec";
 import { EngineUnavailableError } from "@/lib/engine/contract";
 import { getEngine } from "@/lib/engine/engine";
 import { briefRequestSchema, briefSchema } from "@/lib/engine/schemas";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
+  const limited = enforceRateLimit(request, "brief", 30, 60_000);
+  if (limited) return limited;
+
   const body = await readJsonBody(request);
   if (!body.ok) return body.response;
 
@@ -18,15 +22,18 @@ export async function POST(request: Request) {
       answers: parsed.data.answers,
     });
     const validated = briefSchema.parse(brief);
-    return NextResponse.json({ encoded: encodeBrief(validated) });
+    return NextResponse.json({ encoded: encodeBrief(validated) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof EngineUnavailableError) {
-      return NextResponse.json({ error: "engine_unavailable", message: error.message }, { status: 503 });
+      return NextResponse.json(
+        { error: "engine_unavailable", message: error.message },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
     }
     console.error("[reqclarify] brief generation failed:", error);
     return NextResponse.json(
       { error: "brief_failed", message: "The brief could not be generated. Please try again." },
-      { status: 500 },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

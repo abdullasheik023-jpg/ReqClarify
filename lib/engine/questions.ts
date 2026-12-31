@@ -1,8 +1,40 @@
 import { domainForAnalysis } from "./analyzer";
+import { DOMAIN_QUESTION_ID } from "./domains";
 import { OUTCOME_OPTIONS } from "./domains/general";
 import type { DomainQuestion, QuestionContext } from "./domains/types";
 import { LIMITS } from "./limits";
 import type { Analysis, Answers, DimensionFinding, DimensionId, Question, QuestionOption } from "./schemas";
+
+/**
+ * Asked first when the request could belong to more than one domain. The chosen
+ * option is read back by domainHintFromAnswers() and re-runs the analysis with
+ * that domain, so the next questions fit the right kind of project.
+ */
+const DOMAIN_DISCOVERY_QUESTION: DomainQuestion = {
+  id: DOMAIN_QUESTION_ID,
+  field: "domain",
+  dimension: "overview",
+  order: 0,
+  priority: 100,
+  kind: "single",
+  prompt: "Which of these is closest to what you want to build?",
+  help: "Your description fits more than one area, so this keeps the next questions relevant. You can edit your request afterwards if none fit.",
+  discovery: true,
+  when: (ctx) => Boolean(ctx.analysis.domain.ambiguous),
+  build: (ctx) => {
+    const candidates = ctx.analysis.domain.candidates ?? [];
+    return {
+      options: [
+        ...candidates.map((candidate) => ({
+          value: candidate.id,
+          label: candidate.label,
+          hint: candidate.hint,
+        })),
+        { value: "general", label: "Something else", hint: "Keep the questions general" },
+      ],
+    };
+  },
+};
 
 const FALLBACK_OUTCOMES: DomainQuestion = {
   id: "q-outcomes",
@@ -92,13 +124,12 @@ export function buildQuestions(analysis: Analysis, answers: Answers = {}): Quest
     },
   };
 
-  const definitions =
-    domain.questions.some((definition) => definition.field === "outcomes")
-      ? domain.questions
-      : [...domain.questions, FALLBACK_OUTCOMES];
+  const domainDefinitions = domain.questions.some((definition) => definition.field === "outcomes")
+    ? domain.questions
+    : [...domain.questions, FALLBACK_OUTCOMES];
+  const definitions = [DOMAIN_DISCOVERY_QUESTION, ...domainDefinitions];
 
   const candidates = definitions.filter((definition) => (definition.when ? definition.when(ctx) : true));
-
   const seenIds = new Set<string>();
   const seenFields = new Set<string>();
   const unique = candidates.filter((definition) => {
@@ -112,12 +143,13 @@ export function buildQuestions(analysis: Analysis, answers: Answers = {}): Quest
     return true;
   });
 
-  const base = unique.filter((definition) => !definition.followUp);
-  const followUps = unique.filter((definition) => definition.followUp);
+  const discovery = unique.filter((definition) => definition.discovery);
+  const base = unique.filter((definition) => !definition.discovery && !definition.followUp);
+  const followUps = unique.filter((definition) => !definition.discovery && definition.followUp);
 
   const rankedBase = [...base].sort((a, b) => b.priority - a.priority).slice(0, LIMITS.maxQuestions);
   const rankedFollowUps = [...followUps].sort((a, b) => b.priority - a.priority).slice(0, LIMITS.maxFollowUps);
-  const ranked = [...rankedBase, ...rankedFollowUps];
+  const ranked = [...discovery, ...rankedBase, ...rankedFollowUps];
   ranked.sort((a, b) => a.order - b.order || b.priority - a.priority || a.id.localeCompare(b.id));
 
   return ranked.map((definition) => toQuestion(definition, ctx));

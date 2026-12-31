@@ -84,6 +84,7 @@ export const recruitmentDomain: DomainDefinition = {
     { pattern: /\b(job recruitment|recruitment platform|recruitment|hiring platform|applicant tracking|job portal|job board|staffing)\b/i, weight: 9, label: "recruitment" },
     { pattern: /\b(candidates?|applicants?|resum(?:e|es)|cvs?|job (?:postings?|listings?|applications?|vacanc(?:y|ies))|vacanc(?:y|ies)|recruiters?|employers?)\b/i, weight: 4, label: "candidates and jobs" },
     { pattern: /\b(interviews?|shortlist(?:ing)?|screening|hiring|open roles?|apply for (?:a )?jobs?)\b/i, weight: 2.5, label: "hiring steps" },
+    { pattern: /\b(jobs?|job (?:applications?|seekers?)|employment)\b/i, weight: 5, label: "jobs" },
   ],
   features,
   nfrs: [

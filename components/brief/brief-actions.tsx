@@ -1,30 +1,67 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BracesIcon, CheckIcon, CopyIcon, DownloadIcon, FileTextIcon } from "lucide-react";
+import {
+  BracesIcon,
+  CheckIcon,
+  CopyIcon,
+  DownloadIcon,
+  FileTextIcon,
+  Link2Icon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { copyText, downloadBlob, downloadTextFile } from "@/lib/download";
+import { shareLinkResponseSchema, type ProjectBrief } from "@/lib/engine/schemas";
 import { briefFileName, briefToJson, briefToMarkdown } from "@/lib/export/markdown";
-import type { ProjectBrief } from "@/lib/engine/schemas";
+import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type CopyState = "idle" | "copied" | "error";
 type PdfState = "idle" | "generating" | "done" | "error";
+type ShareState = "idle" | "creating" | "ready" | "error";
 
-export function BriefActions({ brief }: { brief: ProjectBrief }) {
+function readMessage(data: unknown): string | null {
+  if (data && typeof data === "object" && "message" in data) {
+    const message = (data as { message?: unknown }).message;
+    return typeof message === "string" ? message : null;
+  }
+  return null;
+}
+
+export function BriefActions({
+  brief,
+  encoded,
+  initialShare,
+}: {
+  brief: ProjectBrief;
+  encoded: string;
+  initialShare?: { path: string; expiresAt: string };
+}) {
   const [copyState, setCopyState] = useState<CopyState>("idle");
   const [pdfState, setPdfState] = useState<PdfState>("idle");
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [shareState, setShareState] = useState<ShareState>(initialShare ? "ready" : "idle");
+  const [sharePath, setSharePath] = useState<string | null>(initialShare?.path ?? null);
+  const [shareExpiresAt, setShareExpiresAt] = useState<string | null>(initialShare?.expiresAt ?? null);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [origin, setOrigin] = useState("");
   const resetTimer = useRef<number | null>(null);
   const pdfTimer = useRef<number | null>(null);
+  const shareTimer = useRef<number | null>(null);
 
   useEffect(() => {
+    setOrigin(window.location.origin);
     return () => {
       if (resetTimer.current !== null) window.clearTimeout(resetTimer.current);
       if (pdfTimer.current !== null) window.clearTimeout(pdfTimer.current);
+      if (shareTimer.current !== null) window.clearTimeout(shareTimer.current);
     };
   }, []);
+
+  const shareUrl = sharePath ? `${origin}${sharePath}` : "";
 
   async function handleCopy() {
     const copied = await copyText(briefToMarkdown(brief));
@@ -55,6 +92,45 @@ export function BriefActions({ brief }: { brief: ProjectBrief }) {
     }
   }
 
+  async function handleShare() {
+    if (shareState === "creating") return;
+    setShareState("creating");
+    setShareError(null);
+    try {
+      const response = await fetch("/api/links", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ encoded }),
+      });
+      const data: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(readMessage(data) ?? "The share link could not be created. Please try again.");
+      }
+      const parsed = shareLinkResponseSchema.safeParse(data);
+      if (!parsed.success) {
+        throw new Error("The share link came back in an unexpected shape. Please try again.");
+      }
+      setSharePath(parsed.data.path);
+      setShareExpiresAt(parsed.data.expiresAt);
+      setShareState("ready");
+    } catch (cause) {
+      setShareState("error");
+      setShareError(
+        cause instanceof Error ? cause.message : "The share link could not be created. Please try again.",
+      );
+    }
+  }
+
+  async function handleCopyShare() {
+    if (!shareUrl) return;
+    const copied = await copyText(shareUrl);
+    setShareCopied(copied);
+    if (copied) {
+      if (shareTimer.current !== null) window.clearTimeout(shareTimer.current);
+      shareTimer.current = window.setTimeout(() => setShareCopied(false), 2500);
+    }
+  }
+
   const statusText = (() => {
     if (pdfState === "generating") return "Building your PDF report…";
     if (pdfState === "error") return pdfError ?? "The PDF report could not be generated.";
@@ -65,7 +141,7 @@ export function BriefActions({ brief }: { brief: ProjectBrief }) {
   })();
 
   return (
-    <div className="no-print flex flex-col gap-2">
+    <div className="no-print flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
@@ -121,6 +197,30 @@ export function BriefActions({ brief }: { brief: ProjectBrief }) {
           <BracesIcon data-icon="inline-start" />
           Download .json
         </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-10 px-4"
+          onClick={handleShare}
+          disabled={shareState === "creating" || shareState === "ready"}
+        >
+          {shareState === "creating" ? (
+            <>
+              <Spinner data-icon="inline-start" />
+              Creating link…
+            </>
+          ) : shareState === "ready" ? (
+            <>
+              <CheckIcon data-icon="inline-start" />
+              Share link ready
+            </>
+          ) : (
+            <>
+              <Link2Icon data-icon="inline-start" />
+              Create share link
+            </>
+          )}
+        </Button>
       </div>
       <p
         role={pdfState === "error" ? "alert" : "status"}
@@ -132,6 +232,46 @@ export function BriefActions({ brief }: { brief: ProjectBrief }) {
       >
         {statusText}
       </p>
+
+      {shareState === "ready" && sharePath ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-line bg-background p-3">
+          <label htmlFor="share-link" className="text-xs font-medium text-navy">
+            Shareable link — anyone with it can open this brief.
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              id="share-link"
+              readOnly
+              value={shareUrl || sharePath}
+              onFocus={(event) => event.currentTarget.select()}
+              className="h-9 min-w-0 flex-1 font-mono text-xs"
+            />
+            <Button type="button" variant="secondary" onClick={handleCopyShare} className="h-9 px-3">
+              {shareCopied ? (
+                <>
+                  <CheckIcon data-icon="inline-start" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <CopyIcon data-icon="inline-start" />
+                  Copy link
+                </>
+              )}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {shareExpiresAt
+              ? `The link stays active until ${formatDate(shareExpiresAt)}.`
+              : "The link stays active for six months."}
+          </p>
+        </div>
+      ) : null}
+      {shareState === "error" && shareError ? (
+        <p role="alert" className="text-xs text-destructive">
+          {shareError}
+        </p>
+      ) : null}
     </div>
   );
 }

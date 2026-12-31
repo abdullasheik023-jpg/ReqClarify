@@ -57,12 +57,23 @@ export const dimensionFindingSchema = z.object({
 });
 export type DimensionFinding = z.infer<typeof dimensionFindingSchema>;
 
+export const domainCandidateSchema = z.object({
+  id: domainIdSchema,
+  label: z.string(),
+  hint: z.string(),
+});
+export type DomainCandidate = z.infer<typeof domainCandidateSchema>;
+
 export const domainInfoSchema = z.object({
   id: domainIdSchema,
   label: z.string(),
   confidence: z.number().min(0).max(1),
   evidence: z.array(z.string()),
   matchedSignals: z.array(z.string()),
+  /** True when the request fits more than one domain and the user should pick one. */
+  ambiguous: z.boolean().optional(),
+  /** Ranked domains the request could belong to, most likely first. */
+  candidates: z.array(domainCandidateSchema).optional(),
 });
 export type DomainInfo = z.infer<typeof domainInfoSchema>;
 
@@ -180,6 +191,13 @@ export const briefRequestSchema = z.object({
 export type BriefRequestPayload = z.infer<typeof briefRequestSchema>;
 
 export const briefResponseSchema = z.object({ encoded: z.string() });
+
+export const shareLinkResponseSchema = z.object({
+  id: z.string(),
+  path: z.string(),
+  expiresAt: z.string(),
+});
+export type ShareLinkResponse = z.infer<typeof shareLinkResponseSchema>;
 
 export const prioritySchema = z.enum(["Must have", "Should have", "To define"]);
 export type Priority = z.infer<typeof prioritySchema>;

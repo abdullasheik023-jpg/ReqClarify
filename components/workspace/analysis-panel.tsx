@@ -51,6 +51,18 @@ export function AnalysisPanel({
             Project domain
           </p>
           <p className="mt-0.5 text-sm font-semibold text-navy">{analysis.domain.label}</p>
+          {analysis.domain.ambiguous ? (
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {(() => {
+                const others = (analysis.domain.candidates ?? [])
+                  .filter((candidate) => candidate.id !== analysis.domain.id)
+                  .map((candidate) => candidate.label);
+                return others.length > 0
+                  ? `Could also fit ${others.join(" or ")} — the first question confirms which one applies.`
+                  : "A loose match — the first question lets you confirm it or keep the questions general.";
+              })()}
+            </p>
+          ) : null}
           {analysis.context.appliances && analysis.context.appliances.length > 0 ? (
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
               Detected: {analysis.context.appliances.join(", ")}

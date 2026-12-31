@@ -6,6 +6,7 @@ import type {
   ConstraintKind,
   ConstraintSignal,
   DimensionFinding,
+  DomainId,
   DomainInfo,
   FeatureSignal,
   PlatformType,
@@ -406,10 +407,10 @@ export function detectAiMention(input: string): boolean {
   return /\b(ai|a\.i\.|artificial intelligence)\b|\bai[- ]powered\b/i.test(input);
 }
 
-export function analyzeInput(rawInput: string): Analysis {
+export function analyzeInput(rawInput: string, options: { domainHint?: DomainId } = {}): Analysis {
   const input = normalizeInput(rawInput);
   const wordCount = countWords(input);
-  const { domain, info: domainInfo } = detectDomain(input);
+  const { domain, info: domainInfo } = detectDomain(input, { hint: options.domainHint });
   const entities = { ...(domain.extractEntities?.(input) ?? {}) };
   const features = detectFeatures(input, domain, entities);
   const constraints = parseConstraints(input, "input");

@@ -161,6 +161,7 @@ export const ecommerceDomain: DomainDefinition = {
     { pattern: /\b(shopping cart|\bcart\b|checkout|add to cart|product page|product listing|catalog(?:ue)?)\b/i, weight: 3.5, label: "shopping cart" },
     { pattern: /\b(orders?|products?|shipping|delivery|inventory|stock)\b/i, weight: 1.5, label: "orders" },
     { pattern: /\b(customers?|buyers?|shoppers?)\b/i, weight: 1, label: "shoppers" },
+    { pattern: /\b(retail(?:er|ers| store| shop)?|shop|store|point of sale|pos system)\b/i, weight: 1.5, label: "retail store" },
   ],
   features,
   nfrs: [

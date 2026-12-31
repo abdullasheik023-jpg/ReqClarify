@@ -29,7 +29,15 @@ const TOC: TocItem[] = [
   { id: "completeness", marker: "12", label: "Completeness summary" },
 ];
 
-export function BriefReport({ brief }: { brief: ProjectBrief }) {
+export function BriefReport({
+  brief,
+  encoded,
+  sharedLink,
+}: {
+  brief: ProjectBrief;
+  encoded: string;
+  sharedLink?: { path: string; expiresAt: string };
+}) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
       <div className="flex flex-col gap-6">
@@ -46,7 +54,7 @@ export function BriefReport({ brief }: { brief: ProjectBrief }) {
               {brief.meta.questionsAnswered} of {brief.meta.questionsAsked} questions answered
             </p>
           </div>
-          <BriefActions brief={brief} />
+          <BriefActions brief={brief} encoded={encoded} initialShare={sharedLink} />
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">

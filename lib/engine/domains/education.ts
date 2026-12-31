@@ -134,7 +134,7 @@ export const educationDomain: DomainDefinition = {
   summary:
     "Schools, colleges, and training providers managing courses, students, teaching, and assessment.",
   signals: [
-    { pattern: /\b(school|university|college|classroom|learning management|\blms\b|e-?learning|online course|academy|training institute)\b/i, weight: 5.5, label: "education institution" },
+    { pattern: /\b(school|university|college|classroom|learning management|\blms\b|e-?learning|online courses?|academy|training institute|kindergarten|preschool|nursery|montessori)\b/i, weight: 5.5, label: "education institution" },
     { pattern: /\b(students?|pupils?|learners?)\b/i, weight: 3.5, label: "students" },
     { pattern: /\b(teachers?|tutors?|instructors?|lecturers?|professors?)\b/i, weight: 3, label: "teachers" },
     { pattern: /\b(courses?|lessons?|assignments?|exams?|quizzes?|grades?|attendance|curriculum|timetable)\b/i, weight: 2.5, label: "coursework" },

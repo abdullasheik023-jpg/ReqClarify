@@ -135,6 +135,12 @@ export interface DomainQuestion {
    * question such as constraints.
    */
   followUp?: boolean;
+  /**
+   * Marks a question asked before the domain is settled (for example which
+   * domain an ambiguous request belongs to). Discovery questions do not use up
+   * the base question budget.
+   */
+  discovery?: boolean;
 }
 
 export interface DomainTextContext {

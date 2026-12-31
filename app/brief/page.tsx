@@ -24,7 +24,7 @@ export default async function BriefPage({
     <>
       <SiteHeader />
       <main className="flex-1 bg-surface">
-        {brief ? <BriefReport brief={brief} /> : <BriefUnavailable />}
+        {brief && raw ? <BriefReport brief={brief} encoded={raw} /> : <BriefUnavailable reason="invalid" />}
       </main>
       <SiteFooter />
     </>
